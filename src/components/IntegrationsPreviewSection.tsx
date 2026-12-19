@@ -1,9 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { CLIENT_INTEGRATIONS } from '../data/siteData';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { CLIENT_INTEGRATIONS, type VerificationTier } from '../data/siteData';
+import { IntegrationLogo } from './IntegrationLogo';
 
 const FEATURED_HOSTS = CLIENT_INTEGRATIONS.filter((i) => i.group === 'AI tools & editors');
+const FRAMEWORK_STACK = ['LangChain', 'LangGraph', 'CrewAI', 'Pydantic AI', 'Python'];
+
+const TIER_DOT: Record<VerificationTier, string> = {
+  'Tested tool execution': 'bg-emerald-500',
+  'Connection testing': 'bg-sky-500',
+  'Configuration support': 'bg-amber-500',
+  'Under evaluation': 'bg-zinc-400',
+};
 
 export function IntegrationsPreviewSection() {
   return (
@@ -28,35 +37,65 @@ export function IntegrationsPreviewSection() {
           </Link>
         </div>
 
-        <div className="mt-12 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+        <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED_HOSTS.map((item) => (
-            <div
+            <Link
               key={item.name}
-              className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:items-center sm:gap-4"
+              to="/integrations"
+              className="group flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-5 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-secondary)]/50"
             >
-              <div className="text-[15px] font-medium text-[var(--text-primary)] sm:col-span-3">
-                {item.name}
+              <div className="flex items-start justify-between gap-3">
+                <IntegrationLogo
+                  name={item.name}
+                  size="md"
+                  className="transition-transform duration-200 group-hover:scale-[1.05]"
+                />
+                <span
+                  className={`mt-1.5 h-2 w-2 rounded-full ${TIER_DOT[item.tier]}`}
+                  title={item.tier}
+                  aria-label={item.tier}
+                />
               </div>
-              <div className="font-mono text-xs text-[var(--text-secondary)] sm:col-span-3">
-                {item.interface}
+
+              <div>
+                <div className="text-[15px] font-medium text-[var(--text-primary)]">
+                  {item.name}
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                  <span className="truncate">{item.tier}</span>
+                  <span className="font-mono text-[10px] opacity-80 shrink-0">
+                    {item.interface.split(' · ')[0]}
+                  </span>
+                </div>
               </div>
-              <div className="text-xs text-[var(--text-secondary)] sm:col-span-6 sm:text-right">
-                {item.tier}
-              </div>
-            </div>
+            </Link>
           ))}
 
-          <div className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:items-center sm:gap-4">
-            <div className="text-[15px] font-medium text-[var(--text-primary)] sm:col-span-3">
-              Python agent frameworks
+          <Link
+            to="/integrations"
+            className="group flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)]/45 p-5 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-secondary)]"
+          >
+            <div className="flex items-center -space-x-2">
+              {FRAMEWORK_STACK.map((fw) => (
+                <IntegrationLogo
+                  key={fw}
+                  name={fw}
+                  size="sm"
+                  className="ring-2 ring-[var(--bg-primary)] transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              ))}
             </div>
-            <div className="font-mono text-xs text-[var(--text-secondary)] sm:col-span-3">
-              Python SDK
+
+            <div>
+              <div className="flex items-center justify-between gap-2 text-[15px] font-medium text-[var(--text-primary)]">
+                <span>10 Python frameworks</span>
+                <ArrowUpRight className="h-4 w-4 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+              <div className="mt-1 text-xs text-[var(--text-secondary)]">
+                Tested tool execution via Python SDK
+              </div>
             </div>
-            <div className="text-xs text-[var(--text-secondary)] sm:col-span-6 sm:text-right">
-              Tested tool execution (10 frameworks in direct-call harness)
-            </div>
-          </div>
+          </Link>
         </div>
       </div>
     </section>

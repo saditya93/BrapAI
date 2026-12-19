@@ -717,11 +717,7 @@ ENDPOINTS = [
     shortTitle: 'CLI commands',
     summary: 'Core terminal commands included in BrapAI v0.2.1.',
     paragraphs: [
-      'brapai check — Inspect local Python version, SQLite WAL readiness, and optional MCP dependencies without mutating project files.',
-      'brapai check --redact-paths — Run environment checks while redacting local filesystem paths from output.',
-      'brapai check --report diagnostics.json — Export check results to a structured diagnostics.json report.',
-      'brapai demo --no-color — Run a local, deterministic demonstration showing a checked action, blocked policy decision, and history entry.',
-      'brapai setup --host <name> --project <path> [--apply] — Preview project-scoped host setup changes; pass --apply to authorize writing configuration.',
+      'Use the BrapAI CLI to check local readiness, export redacted diagnostic reports, run the deterministic demo, and preview project-scoped host setup changes before applying them.',
     ],
   },
 ];

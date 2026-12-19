@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { DOC_PAGES } from '../data/siteData';
 import { CodeBlock } from '../components/CodeBlock';
 import { McpDocsPanel } from '../components/McpDocsPanel';
+import { CliReferencePanel } from '../components/CliReferencePanel';
 
 const SECTIONS: Array<'Getting started' | 'Core concepts' | 'Integrations' | 'Reference'> = [
   'Getting started',
@@ -74,6 +75,8 @@ export function DocsPage() {
   const nextDoc = activeIndex < DOC_PAGES.length - 1 ? DOC_PAGES[activeIndex + 1] : null;
 
   const isMcpDoc = activeDoc.id === 'mcp-clients';
+  const isCliDoc = activeDoc.id === 'cli-reference';
+  const isWideDoc = isMcpDoc || isCliDoc;
 
   const selectDoc = (id: string) => {
     setActiveId(id);
@@ -166,7 +169,7 @@ export function DocsPage() {
         </aside>
 
         {/* Main Article Content */}
-        <article className={`lg:col-span-9 ${isMcpDoc ? 'max-w-none' : 'lg:max-w-[740px]'}`}>
+        <article className={`lg:col-span-9 ${isWideDoc ? 'max-w-none' : 'lg:max-w-[740px]'}`}>
           <div className="text-xs text-[var(--text-secondary)]">
             {activeDoc.section} · v0.2.1 preview
           </div>
@@ -191,6 +194,10 @@ export function DocsPage() {
           {isMcpDoc ? (
             <div className="mt-10">
               <McpDocsPanel />
+            </div>
+          ) : isCliDoc ? (
+            <div className="mt-8">
+              <CliReferencePanel />
             </div>
           ) : (
             activeDoc.code && (
