@@ -1,69 +1,265 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { InteractivePromptPlayground } from '../components/InteractivePromptPlayground';
 import { HistoryTimelineSection } from '../components/HistoryTimelineSection';
 import { RecoverySection } from '../components/RecoverySection';
 import { IntegrationsPreviewSection } from '../components/IntegrationsPreviewSection';
 import { InstallTabsSection } from '../components/InstallTabsSection';
 
-export function HomePage() {
+const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
+const INTRO_SEEN_KEY = 'brapai-intro-seen';
+
+function hasSeenIntro(): boolean {
+  try {
+    return localStorage.getItem(INTRO_SEEN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    localStorage.setItem(INTRO_SEEN_KEY, 'true');
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+/**
+ * Isolated component so useScroll({ target: introRef }) only mounts
+ * when the intro <section> is actually rendered and hydrated in the DOM.
+ */
+function RocketLaunchIntro({ onLaunch }: { onLaunch: () => void }) {
+  const introRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: introProgress } = useScroll({
+    target: introRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const smoothIntro = useSpring(introProgress, {
+    stiffness: 200,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  // Record completion once the user scrolls past the logo launch (applies to next visit)
+  useMotionValueEvent(introProgress, 'change', (latest) => {
+    if (latest >= 0.7) {
+      markIntroSeen();
+    }
+  });
+
+  // Rocket launch trajectory: brief anticipation dip, then accelerating upward blast-off
+  const rocketY = useTransform(smoothIntro, [0, 0.14, 0.45, 0.85, 1], [0, 14, -95, -360, -520]);
+  const rocketScale = useTransform(smoothIntro, [0, 0.14, 0.5, 0.9], [1, 0.94, 1.06, 0.86]);
+  const rocketOpacity = useTransform(smoothIntro, [0, 0.62, 0.9], [1, 1, 0]);
+
+  // Monochrome exhaust plume igniting and stretching downward during lift-off
+  const plumeOpacity = useTransform(smoothIntro, [0, 0.08, 0.22, 0.68, 0.9], [0, 0.35, 1, 0.85, 0]);
+  const plumeScaleY = useTransform(smoothIntro, [0, 0.14, 0.45, 0.85], [0.1, 0.45, 1.65, 2.5]);
+  const sideTrailScaleY = useTransform(smoothIntro, [0, 0.16, 0.5, 0.85], [0, 0.3, 1.4, 2.2]);
+
+  // Ambient vertical speed lines rushing past the launch axis
+  const linesOpacity = useTransform(smoothIntro, [0, 0.12, 0.4, 0.75, 0.95], [0, 0.25, 0.65, 0.35, 0]);
+  const linesY = useTransform(smoothIntro, [0, 1], [-40, 180]);
+
+  // Scroll cue fades out immediately once scrolling begins
+  const cueOpacity = useTransform(smoothIntro, [0, 0.12], [1, 0]);
+
   return (
-    <div className="bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      {/* Main Interactive Hero Experience */}
-      <section className="relative flex min-h-[calc(100svh-100px)] flex-col items-center justify-center px-5 py-14 sm:px-8 sm:py-20">
-        <div className="mx-auto flex w-full max-w-[820px] flex-col items-center text-center">
-          {/* Static Large Transparent Hero Logo */}
-          <div className="mb-7 flex items-center justify-center">
+    <section
+      ref={introRef}
+      aria-label="BrapAI launch intro"
+      className="relative flex min-h-[calc(100svh-100px)] w-full flex-col items-center justify-center overflow-hidden px-5 py-16 sm:px-8"
+    >
+      {/* Monochrome launch-axis speed streaks */}
+      <motion.div
+        style={{ opacity: linesOpacity, y: linesY }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <div className="relative h-full w-[320px] sm:w-[460px]">
+          <span className="absolute top-[12%] left-[8%] h-24 w-px bg-gradient-to-b from-transparent via-[var(--border-strong)] to-transparent" />
+          <span className="absolute top-[28%] left-[22%] h-32 w-px bg-gradient-to-b from-transparent via-[var(--text-primary)]/40 to-transparent" />
+          <span className="absolute top-[18%] right-[22%] h-32 w-px bg-gradient-to-b from-transparent via-[var(--text-primary)]/40 to-transparent" />
+          <span className="absolute top-[10%] right-[8%] h-24 w-px bg-gradient-to-b from-transparent via-[var(--border-strong)] to-transparent" />
+          <span className="absolute bottom-[20%] left-[15%] h-28 w-px bg-gradient-to-b from-transparent via-[var(--border-strong)] to-transparent" />
+          <span className="absolute bottom-[22%] right-[15%] h-28 w-px bg-gradient-to-b from-transparent via-[var(--border-strong)] to-transparent" />
+        </div>
+      </motion.div>
+
+      {/* Rocket Emblem + Monochrome Thrust Plume (no text beneath) */}
+      <motion.div
+        style={{ y: rocketY, scale: rocketScale, opacity: rocketOpacity }}
+        className="relative flex flex-col items-center justify-center"
+      >
+        <div className="relative overflow-hidden py-1">
+          <motion.div
+            initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 0.9, opacity: 0 }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1, opacity: 1 }}
+            transition={{
+              clipPath: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+              scale: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+              opacity: { duration: 0.45, ease: 'easeOut' },
+            }}
+          >
             <img
-              src="/assets/aistudio/brapai-logo-v2-hd.png"
+              src={LOGO_SRC}
               alt="BrapAI emblem"
               referrerPolicy="no-referrer"
-              className="h-20 w-auto sm:h-24 object-contain invert dark:invert-0 select-none"
+              className="h-32 w-auto sm:h-44 md:h-52 object-contain invert dark:invert-0 select-none"
             />
-          </div>
+          </motion.div>
 
+          {/* Initial crisp scan-line reveal sweep */}
+          <motion.span
+            initial={{ y: '110%', opacity: 0 }}
+            animate={{ y: '-120%', opacity: [0, 0.95, 0] }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[var(--text-primary)]"
+          />
+        </div>
+
+        {/* Pure Monochrome Rocket Thrust Plume */}
+        <motion.div
+          style={{ opacity: plumeOpacity }}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[82%] left-1/2 flex -translate-x-1/2 items-start justify-center gap-6 sm:gap-9"
+        >
+          {/* Left wing booster trail */}
+          <motion.span
+            style={{ scaleY: sideTrailScaleY }}
+            className="mt-2 h-24 w-[2px] origin-top rounded-full bg-gradient-to-b from-[var(--text-primary)]/80 via-[var(--text-secondary)]/40 to-transparent sm:h-32"
+          />
+          {/* Center core exhaust beam */}
+          <motion.span
+            style={{ scaleY: plumeScaleY }}
+            className="h-32 w-[3px] origin-top rounded-full bg-gradient-to-b from-[var(--text-primary)] via-[var(--text-primary)]/50 to-transparent sm:h-44"
+          />
+          {/* Right wing booster trail */}
+          <motion.span
+            style={{ scaleY: sideTrailScaleY }}
+            className="mt-2 h-24 w-[2px] origin-top rounded-full bg-gradient-to-b from-[var(--text-primary)]/80 via-[var(--text-secondary)]/40 to-transparent sm:h-32"
+          />
+        </motion.div>
+
+        {/* Subtle monochrome ignition glow halo */}
+        <motion.span
+          style={{ opacity: plumeOpacity, scaleY: plumeScaleY }}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[85%] left-1/2 h-28 w-16 -translate-x-1/2 origin-top rounded-full bg-gradient-to-b from-[var(--text-primary)]/20 to-transparent blur-xl sm:h-36 sm:w-20"
+        />
+      </motion.div>
+
+      {/* Minimal scroll cue */}
+      <motion.button
+        type="button"
+        onClick={onLaunch}
+        style={{ opacity: cueOpacity }}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.75, duration: 0.4 }}
+        className="absolute bottom-8 inline-flex flex-col items-center gap-2 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
+      >
+        <span>Scroll to launch</span>
+        <motion.span
+          animate={{ y: [0, 5, 0] }}
+          transition={{ duration: 1.7, repeat: Infinity, ease: 'easeInOut' }}
+          className="inline-flex"
+        >
+          <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.5} />
+        </motion.span>
+      </motion.button>
+    </section>
+  );
+}
+
+export function HomePage() {
+  const prefersReducedMotion = useReducedMotion();
+  // Latch on mount so completing the launch never causes a mid-scroll layout jump
+  const [showIntro] = useState<boolean>(() => !hasSeenIntro());
+  const heroRef = useRef<HTMLElement>(null);
+
+  const shouldRenderIntro = showIntro && !prefersReducedMotion;
+
+  const handleLaunchToHero = () => {
+    markIntroSeen();
+    heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      {/* Stage 1: One-Time Full-Viewport Logo Rocket Launch Intro (new visitors only) */}
+      {shouldRenderIntro && <RocketLaunchIntro onLaunch={handleLaunchToHero} />}
+
+      {/* Stage 2: Full-Size Unclipped Interactive Hero Section */}
+      <section
+        ref={heroRef}
+        className={`relative flex w-full scroll-mt-16 flex-col items-center justify-center px-5 py-24 sm:px-8 sm:py-32 ${
+          shouldRenderIntro
+            ? 'min-h-[calc(100svh-64px)] border-t border-[var(--border-hairline)]'
+            : 'min-h-[calc(100svh-100px)]'
+        }`}
+      >
+        <div className="mx-auto flex w-full max-w-[960px] flex-col items-center text-center">
           <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="text-[clamp(2.25rem,5.2vw,3.75rem)] leading-[1.06] font-medium tracking-[-0.035em] text-[var(--text-primary)]"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="text-[clamp(2.6rem,6.2vw,4.75rem)] leading-[1.04] font-medium tracking-[-0.04em] text-[var(--text-primary)]"
           >
             Give your AI tools
             <br />a safer way to act.
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 max-w-[46ch] text-[15px] leading-[1.6] text-[var(--text-secondary)] sm:text-[17px]"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-6 max-w-[50ch] text-[16px] leading-[1.6] text-[var(--text-secondary)] sm:text-[19px]"
           >
             Check actions, review decisions and recover interrupted work locally.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.36, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-10 w-full"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.6, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-12 w-full"
           >
             <InteractivePromptPlayground mode="hero" />
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.32, delay: 0.2 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-11 flex flex-wrap items-center justify-center gap-7 text-sm"
           >
             <a
               href="#get-started"
-              className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70"
+              className="group inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-75"
             >
               <span>Get started</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={1.5}
+              />
             </a>
             <a
               href="https://github.com/BrapAi/brapai"
@@ -76,9 +272,15 @@ export function HomePage() {
             </a>
           </motion.div>
 
-          <div className="mt-12 text-xs text-[var(--text-secondary)]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.28 }}
+            className="mt-12 text-xs text-[var(--text-secondary)]"
+          >
             Open source · Apache 2.0
-          </div>
+          </motion.div>
         </div>
       </section>
 

@@ -87,10 +87,10 @@ export function InstallTabsSection() {
           <div className="mt-4 flex flex-col gap-3 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
             <span>{current.note}</span>
             <Link
-              to="/docs"
+              to={activeId === 'mcp' ? '/docs?page=mcp-clients' : '/docs'}
               className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
             >
-              <span>Installation docs</span>
+              <span>{activeId === 'mcp' ? 'Interactive MCP guide' : 'Installation docs'}</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
           </div>

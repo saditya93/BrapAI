@@ -76,9 +76,11 @@ export function Header() {
                 src={LOGO_SRC}
                 alt="BrapAI logo"
                 referrerPolicy="no-referrer"
-                className="h-7 w-auto sm:h-8 object-contain invert dark:invert-0 select-none"
+                className="h-[18px] w-auto sm:h-5 object-contain invert dark:invert-0 select-none"
               />
-              <span>BrapAI</span>
+              <span className="font-brand text-[17px] sm:text-[18px] tracking-[0.04em]">
+                BrapAI
+              </span>
             </Link>
           </div>
 

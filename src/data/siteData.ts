@@ -484,14 +484,14 @@ with Session("project-review", "brapai.sqlite") as session:
     label: 'CLI',
     filename: 'terminal',
     language: 'bash',
-    description: 'Check local environment readiness and run the built-in deterministic demo.',
+    description: 'Check local environment readiness, redact paths, or export a JSON diagnostic report.',
     code: {
-      unix: `brapai doctor
-brapai demo --no-color
-brapai setup --host codex --project . --apply`,
-      windows: `brapai doctor
-brapai demo --no-color
-brapai setup --host codex --project . --apply`,
+      unix: `brapai check
+brapai check --redact-paths
+brapai check --report diagnostics.json`,
+      windows: `brapai check
+brapai check --redact-paths
+brapai check --report diagnostics.json`,
     },
     note: 'All checks and demos run locally without external API keys.',
   },
@@ -525,18 +525,20 @@ export const DOC_PAGES: DocPageItem[] = [
     paragraphs: [
       'BrapAI v0.2.1 is an unreleased developer preview licensed under Apache 2.0. Until a public release is published for a given package index target, install directly from a local source checkout.',
       'Use the mcp optional extra when connecting to local MCP clients, or install the base package for direct Python SDK usage. Optional dependency groups in pyproject.toml include dev, mcp, and models.',
-      'Run brapai doctor after installation to verify your Python version and local SQLite support without changing workspace files.',
+      'Run brapai check after installation to verify your Python version and local SQLite support without changing workspace files. Use --redact-paths or --report diagnostics.json when sharing diagnostics.',
     ],
     code: {
       filename: 'setup',
       pythonLang: 'python',
       cliLang: 'bash',
       cli: `python -m pip install -e ".[mcp]"
-brapai doctor
-brapai demo --no-color`,
+brapai check
+brapai check --redact-paths
+brapai check --report diagnostics.json`,
       windowsCli: `py -m pip install -e ".[mcp]"
-brapai doctor
-brapai demo --no-color`,
+brapai check
+brapai check --redact-paths
+brapai check --report diagnostics.json`,
       python: `import brapai
 from brapai.sdk import Session
 
@@ -626,7 +628,8 @@ with Session("invoice-check", "brapai.sqlite") as session:
       pythonLang: 'python',
       cliLang: 'bash',
       cli: `# Verify local runtime and SQLite WAL readiness
-brapai doctor`,
+brapai check
+brapai check --report diagnostics.json`,
       python: `from brapai.sdk import Session
 
 with Session("audit-session", "brapai.sqlite") as session:
@@ -714,7 +717,9 @@ ENDPOINTS = [
     shortTitle: 'CLI commands',
     summary: 'Core terminal commands included in BrapAI v0.2.1.',
     paragraphs: [
-      'brapai doctor — Inspect local Python version, SQLite WAL readiness, and optional MCP dependencies without mutating project files.',
+      'brapai check — Inspect local Python version, SQLite WAL readiness, and optional MCP dependencies without mutating project files.',
+      'brapai check --redact-paths — Run environment checks while redacting local filesystem paths from output.',
+      'brapai check --report diagnostics.json — Export check results to a structured diagnostics.json report.',
       'brapai demo --no-color — Run a local, deterministic demonstration showing a checked action, blocked policy decision, and history entry.',
       'brapai setup --host <name> --project <path> [--apply] — Preview project-scoped host setup changes; pass --apply to authorize writing configuration.',
     ],
@@ -763,7 +768,7 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
       'Packaging and stability updates following the initial open-source Python runtime release.',
     items: [
       'Cleaned up package metadata and Python >=3.10 dependency group declarations (dev, mcp, models).',
-      'Improved diagnostic output in brapai doctor and non-color formatting in brapai demo --no-color.',
+      'Renamed diagnostic CLI command to brapai check with --redact-paths and --report diagnostics.json flags.',
       'Fixed edge cases in @session.guard exception reporting and session.untrusted provenance tracking.',
     ],
   },

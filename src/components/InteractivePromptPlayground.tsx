@@ -208,7 +208,7 @@ export function InteractivePromptPlayground({
   const hasConversation = messages.length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-[700px]">
+    <div className={`mx-auto w-full ${mode === 'hero' ? 'max-w-[760px]' : 'max-w-[740px]'}`}>
       {/* Conversation Thread */}
       <AnimatePresence initial={false}>
         {hasConversation && (

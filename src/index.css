@@ -95,6 +95,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.font-brand {
+  font-family: "Chakra Petch", "Geist", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
 .composer-surface {
   background-color: var(--bg-secondary);
   box-shadow: var(--shadow-composer);

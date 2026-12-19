@@ -15,9 +15,9 @@ export function Footer() {
                 src="/assets/aistudio/brapai-logo-v2-hd.png"
                 alt="BrapAI logo"
                 referrerPolicy="no-referrer"
-                className="h-6 w-auto object-contain invert dark:invert-0 select-none"
+                className="h-4 w-auto object-contain invert dark:invert-0 select-none"
               />
-              <span>BrapAI</span>
+              <span className="font-brand text-[15px] tracking-[0.04em]">BrapAI</span>
             </Link>
             <p className="text-xs text-[var(--text-secondary)]">
               Open-source Python runtime and local MCP gateway · v0.2.1 preview

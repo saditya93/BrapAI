@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Menu, Search, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DOC_PAGES } from '../data/siteData';
 import { CodeBlock } from '../components/CodeBlock';
+import { McpDocsPanel } from '../components/McpDocsPanel';
 
 const SECTIONS: Array<'Getting started' | 'Core concepts' | 'Integrations' | 'Reference'> = [
   'Getting started',
@@ -12,13 +14,26 @@ const SECTIONS: Array<'Getting started' | 'Core concepts' | 'Integrations' | 'Re
 ];
 
 export function DocsPage() {
-  const [activeId, setActiveId] = useState(DOC_PAGES[0].id);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialPage = searchParams.get('page');
+  const validInitial = DOC_PAGES.some((p) => p.id === initialPage)
+    ? (initialPage as string)
+    : DOC_PAGES[0].id;
+
+  const [activeId, setActiveId] = useState(validInitial);
   const [query, setQuery] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [codeMode, setCodeMode] = useState<'cli' | 'python'>('cli');
   const [os, setOs] = useState<'unix' | 'windows'>('unix');
   const paletteInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const paramPage = searchParams.get('page');
+    if (paramPage && DOC_PAGES.some((p) => p.id === paramPage) && paramPage !== activeId) {
+      setActiveId(paramPage);
+    }
+  }, [searchParams, activeId]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -58,8 +73,11 @@ export function DocsPage() {
   const prevDoc = activeIndex > 0 ? DOC_PAGES[activeIndex - 1] : null;
   const nextDoc = activeIndex < DOC_PAGES.length - 1 ? DOC_PAGES[activeIndex + 1] : null;
 
+  const isMcpDoc = activeDoc.id === 'mcp-clients';
+
   const selectDoc = (id: string) => {
     setActiveId(id);
+    setSearchParams(id === DOC_PAGES[0].id ? {} : { page: id }, { replace: true });
     setMobileNavOpen(false);
     setPaletteOpen(false);
     setQuery('');
@@ -83,13 +101,18 @@ export function DocsPage() {
                     key={item.id}
                     type="button"
                     onClick={() => selectDoc(item.id)}
-                    className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
                       isActive
                         ? 'bg-[var(--bg-interactive)] font-medium text-[var(--text-primary)]'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    {item.shortTitle}
+                    <span>{item.shortTitle}</span>
+                    {item.id === 'mcp-clients' && (
+                      <span className="font-mono text-[10px] text-[var(--text-secondary)]">
+                        MCP
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -125,7 +148,7 @@ export function DocsPage() {
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-20 space-y-6">
+          <div className="sticky top-24 space-y-6">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -143,7 +166,7 @@ export function DocsPage() {
         </aside>
 
         {/* Main Article Content */}
-        <article className="lg:col-span-9 lg:max-w-[740px]">
+        <article className={`lg:col-span-9 ${isMcpDoc ? 'max-w-none' : 'lg:max-w-[740px]'}`}>
           <div className="text-xs text-[var(--text-secondary)]">
             {activeDoc.section} · v0.2.1 preview
           </div>
@@ -165,78 +188,84 @@ export function DocsPage() {
             ))}
           </div>
 
-          {activeDoc.code && (
-            <div className="mt-8 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setCodeMode('cli')}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                      codeMode === 'cli'
-                        ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    CLI
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCodeMode('python')}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                      codeMode === 'python'
-                        ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    Python
-                  </button>
-                </div>
-
-                {codeMode === 'cli' && activeDoc.code.windowsCli && (
+          {isMcpDoc ? (
+            <div className="mt-10">
+              <McpDocsPanel />
+            </div>
+          ) : (
+            activeDoc.code && (
+              <div className="mt-8 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-1">
                     <button
                       type="button"
-                      onClick={() => setOs('unix')}
+                      onClick={() => setCodeMode('cli')}
                       className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                        os === 'unix'
+                        codeMode === 'cli'
                           ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      macOS / Linux
+                      CLI
                     </button>
                     <button
                       type="button"
-                      onClick={() => setOs('windows')}
+                      onClick={() => setCodeMode('python')}
                       className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                        os === 'windows'
+                        codeMode === 'python'
                           ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      Windows
+                      Python
                     </button>
                   </div>
-                )}
-              </div>
 
-              <CodeBlock
-                code={
-                  codeMode === 'cli'
-                    ? os === 'windows' && activeDoc.code.windowsCli
-                      ? activeDoc.code.windowsCli
-                      : activeDoc.code.cli
-                    : activeDoc.code.python
-                }
-                language={codeMode === 'cli' ? activeDoc.code.cliLang : activeDoc.code.pythonLang}
-                filename={
-                  codeMode === 'cli'
-                    ? `${activeDoc.code.filename}.sh`
-                    : `${activeDoc.code.filename}.py`
-                }
-              />
-            </div>
+                  {codeMode === 'cli' && activeDoc.code.windowsCli && (
+                    <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-1">
+                      <button
+                        type="button"
+                        onClick={() => setOs('unix')}
+                        className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          os === 'unix'
+                            ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        macOS / Linux
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOs('windows')}
+                        className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          os === 'windows'
+                            ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        Windows
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <CodeBlock
+                  code={
+                    codeMode === 'cli'
+                      ? os === 'windows' && activeDoc.code.windowsCli
+                        ? activeDoc.code.windowsCli
+                        : activeDoc.code.cli
+                      : activeDoc.code.python
+                  }
+                  language={codeMode === 'cli' ? activeDoc.code.cliLang : activeDoc.code.pythonLang}
+                  filename={
+                    codeMode === 'cli'
+                      ? `${activeDoc.code.filename}.sh`
+                      : `${activeDoc.code.filename}.py`
+                  }
+                />
+              </div>
+            )
           )}
 
           {activeDoc.callouts && (

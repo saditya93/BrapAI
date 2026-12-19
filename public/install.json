@@ -11,7 +11,9 @@
       "description": "Install from local source checkout with MCP gateway extras.",
       "commands": [
         "python -m pip install -e \".[mcp]\"",
-        "brapai doctor",
+        "brapai check",
+        "brapai check --redact-paths",
+        "brapai check --report diagnostics.json",
         "brapai setup --host codex --project ."
       ]
     },

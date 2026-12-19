@@ -22,7 +22,9 @@ Because v0.2.1 is an unreleased developer preview, install from a local source c
 
 ```bash
 python -m pip install -e ".[mcp]"
-brapai doctor
+brapai check
+brapai check --redact-paths
+brapai check --report diagnostics.json
 brapai demo --no-color
 ```
 
@@ -83,4 +85,4 @@ BrapAI is an independent open-source project and does not imply official partner
 
 - v0.2.1 (Developer Preview, Unreleased): Dry-run/apply host setup workflow, expanded local MCP gateway support, direct tool-call harness checks, clarified documentation boundaries.
 - v0.2.0: Local MCP stdio gateway transport, SQLite WAL history chaining improvements, secret redaction refinements.
-- v0.1.1: Initial bug fixes and packaging cleanup following the foundational Python SDK runtime (`@session.guard`, `session.untrusted`, `brapai doctor`, `brapai demo`).
+- v0.1.1: Initial bug fixes and packaging cleanup following the foundational Python SDK runtime (`@session.guard`, `session.untrusted`, `brapai check`, `brapai demo`).
