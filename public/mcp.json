@@ -1,0 +1,30 @@
+{
+  "name": "brapai-local-mcp-gateway",
+  "version": "0.2.1-dev",
+  "status": "developer_preview",
+  "transport": "stdio",
+  "license": "Apache-2.0",
+  "requires_python": ">=3.10",
+  "install_extra": ".[mcp]",
+  "permissions": {
+    "local_filesystem": "Project-scoped configuration only when explicitly authorized via --apply.",
+    "local_storage": "Writes execution history to a local SQLite database file configured by the developer.",
+    "network": "No telemetry or automatic external calls made by the runtime itself."
+  },
+  "setup_preview": "brapai setup --host codex --project .",
+  "setup_apply": "brapai setup --host codex --project . --apply",
+  "config_examples": {
+    "codex_project_preview": {
+      "mcpServers": {
+        "brapai": {
+          "command": "brapai",
+          "args": ["mcp", "serve", "--ledger", "./brapai.sqlite"]
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Only tool invocations routed through the local MCP gateway or @session.guard decorators are checked.",
+    "Does not intercept native shell or OS commands outside registered tool wrappers."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "package": "brapai",
+  "version": "0.2.1-dev",
+  "release_status": "developer_preview_unreleased",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/BrapAi/brapai",
+  "python_requires": ">=3.10",
+  "dependency_groups": ["dev", "mcp", "models"],
+  "installation": {
+    "mcp_source_checkout": {
+      "description": "Install from local source checkout with MCP gateway extras.",
+      "commands": [
+        "python -m pip install -e \".[mcp]\"",
+        "brapai doctor",
+        "brapai setup --host codex --project ."
+      ]
+    },
+    "python_source_checkout": {
+      "description": "Install core Python runtime from local source checkout.",
+      "commands": [
+        "python -m pip install -e .",
+        "brapai demo --no-color"
+      ]
+    },
+    "apply_host_setup": {
+      "description": "Requires explicit user confirmation after reviewing dry-run output.",
+      "requires_explicit_consent": true,
+      "command": "brapai setup --host codex --project . --apply"
+    }
+  }
+}

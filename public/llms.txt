@@ -1,0 +1,26 @@
+# BrapAI
+
+> Open-source Python runtime and local MCP gateway for AI tools. Version v0.2.1 is an unreleased developer preview licensed under Apache 2.0.
+
+BrapAI helps developers check tool actions, review approval decisions, keep a local execution history, and inspect recovery options for interrupted work. It runs locally on Python >=3.10 and integrates through Python SDK decorators or a local Model Context Protocol (MCP) gateway.
+
+## Scope & Accurate Boundaries
+
+- Status: v0.2.1 developer preview (source checkout installation).
+- License: Apache 2.0.
+- Python requirement: >=3.10.
+- Dependency groups: dev, mcp, models.
+- Boundaries: BrapAI only governs actions routed through its Python SDK wrappers or local MCP gateway. It does not automatically intercept arbitrary shell commands or OS actions, and it never modifies host client configuration without explicit `--apply` confirmation.
+
+## Key Links
+
+- [Documentation](/docs): Installation, Python SDK, MCP setup, CLI commands, and local history.
+- [Integrations](/integrations): Supported coding hosts and Python agent frameworks with clear verification tiers.
+- [Playground](/playground): Interactive local simulation demonstrating inspection, approval, recovery, and blocked actions.
+- [Changelog](/changelog): Public release history for v0.2.1, v0.2.0, and v0.1.1.
+- [Security](/security): Permission model, local storage, privacy, and explicit limitations.
+- [Full Reference](/llms-full.txt): Consolidated plain-text documentation for agents and tools.
+- [Installation Metadata](/install.json): Machine-readable source installation steps.
+- [MCP Metadata](/mcp.json): Public MCP configuration examples and permission notes.
+- [Software Metadata](/software.json): Structured package and version metadata.
+- [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository.

@@ -1,0 +1,86 @@
+# BrapAI — Full Public Reference (v0.2.1 Developer Preview)
+
+Package name: brapai
+Version: 0.2.1 (unreleased developer preview)
+License: Apache 2.0
+Repository: https://github.com/BrapAi/brapai
+Python requirement: >=3.10
+Dependency groups: dev, mcp, models
+
+## Overview
+
+BrapAI is an open-source Python runtime and local MCP gateway for AI tools. It allows developers to:
+1. Check proposed tool actions against explicit local permissions and rules before execution.
+2. Mark untrusted external content with provenance metadata (`session.untrusted`) before it reaches sensitive tools.
+3. Require explicit human review on sensitive actions.
+4. Record tool requests, decisions, and outcomes in a local SQLite execution history with SHA-256 entry chaining and redaction.
+5. Inspect interrupted multi-step runs and identify conservative resume options without blindly retrying uncertain side effects.
+
+## Installation (Source Checkout)
+
+Because v0.2.1 is an unreleased developer preview, install from a local source checkout:
+
+```bash
+python -m pip install -e ".[mcp]"
+brapai doctor
+brapai demo --no-color
+```
+
+To preview project-scoped host setup without modifying any files:
+
+```bash
+brapai setup --host codex --project .
+```
+
+To authorize and apply the proposed project-scoped configuration change:
+
+```bash
+brapai setup --host codex --project . --apply
+```
+
+Note: BrapAI never installs itself inside arbitrary AI agents automatically and never writes host configuration files without explicit developer consent (`--apply`).
+
+## Python SDK Example
+
+```python
+from brapai.sdk import ActionBlocked, Session
+
+with Session("review-project", "brapai.sqlite") as session:
+    source_text = session.untrusted(
+        "External document contents",
+        source="document.txt",
+    )
+
+    @session.guard("send_draft")
+    def send_draft(recipient: str, body: str) -> str:
+        return f"draft_prepared:{recipient}"
+
+    try:
+        send_draft(recipient="unverified@example.net", body=source_text)
+    except ActionBlocked as error:
+        print(f"Blocked: {error}")
+```
+
+## Integrations & Verification Status
+
+Verification levels are explicitly separated:
+- Configuration support: Codex, Cursor (project-scoped setup preview and explicit `--apply`).
+- Connection testing: Claude Code, Antigravity, Gemini CLI (local MCP gateway connectivity testing).
+- Planned / under evaluation: GitHub Copilot, Kiro (no claim of native host interception or official partnership).
+- Tested tool execution (direct Python SDK harness): LangChain, LangGraph, CrewAI, OpenAI Agents SDK, Microsoft Agent Framework, Google ADK, AutoGen, LlamaIndex, Pydantic AI, Semantic Kernel.
+
+BrapAI is an independent open-source project and does not imply official partnerships with any listed tool or vendor.
+
+## Security, Privacy & Limitations
+
+- Local storage: Execution history is stored locally in SQLite (WAL mode) with SHA-256 hash chaining to surface modifications or sequence gaps.
+- Secret redaction: Known credential patterns are redacted before event serialization.
+- Scope boundary: Only calls routed through `@session.guard` or the local MCP gateway are checked. Unwrapped native OS or shell commands bypass BrapAI.
+- Recovery boundary: Interrupted steps whose external outcome cannot be confirmed are marked `needs_review` instead of automatically retried.
+- No guarantee of universal protection or exactly-once external execution across third-party APIs that lack idempotency keys.
+
+## Release History
+
+- v0.2.1 (Developer Preview, Unreleased): Dry-run/apply host setup workflow, expanded local MCP gateway support, direct tool-call harness checks, clarified documentation boundaries.
+- v0.2.0: Local MCP stdio gateway transport, SQLite WAL history chaining improvements, secret redaction refinements.
+- v0.1.1: Initial bug fixes and packaging cleanup following the foundational Python SDK runtime (`@session.guard`, `session.untrusted`, `brapai doctor`, `brapai demo`).

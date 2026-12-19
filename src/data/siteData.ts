@@ -1,0 +1,770 @@
+export type ExampleId = 'inspect' | 'invoice' | 'resume' | 'policy';
+
+export interface SimulationRow {
+  label: string;
+  value: string;
+}
+
+export interface SimulationExample {
+  id: ExampleId;
+  chipLabel: string;
+  prompt: string;
+  statusLabel: string;
+  heading: string;
+  description?: string;
+  rows: SimulationRow[];
+  outcomeText?: string;
+  outcomeType: 'completed' | 'approval' | 'resuming' | 'prevented';
+  decisionDetails: {
+    label: string;
+    value: string;
+  }[];
+  followUps: ExampleId[];
+  activitySteps: string[];
+  approvalActionLabel?: string;
+  approvalSummary?: string;
+}
+
+export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
+  inspect: {
+    id: 'inspect',
+    chipLabel: 'Inspect a project',
+    prompt: 'Check the Python requirements of my project.',
+    statusLabel: 'Simulated inspection',
+    heading: 'Project inspected',
+    rows: [
+      { label: 'Package', value: 'brapai' },
+      { label: 'Python requirement', value: '>=3.10' },
+      { label: 'Dependency groups', value: 'dev, mcp, models' },
+    ],
+    outcomeText: 'Inspection completed',
+    outcomeType: 'completed',
+    activitySteps: [
+      'Request received',
+      'Read-only permission checked',
+      'Manifest inspected (simulated)',
+      'History recorded locally',
+    ],
+    decisionDetails: [
+      { label: 'Tool', value: 'inspect_project_manifest' },
+      { label: 'Access scope', value: 'Read-only workspace metadata' },
+      { label: 'Policy result', value: 'Allowed without confirmation' },
+      { label: 'Data source', value: 'Local simulation fixture (no files accessed)' },
+    ],
+    followUps: ['invoice', 'resume', 'policy'],
+  },
+  invoice: {
+    id: 'invoice',
+    chipLabel: 'Review an invoice',
+    prompt: 'Read the invoice and prepare a draft.',
+    statusLabel: 'Approval required',
+    heading: 'Invoice reviewed',
+    rows: [
+      { label: 'Amount', value: '$35.00' },
+      { label: 'Read permission', value: 'Allowed' },
+      { label: 'Draft request', value: 'Requires approval' },
+    ],
+    outcomeType: 'approval',
+    approvalActionLabel: 'Review action',
+    approvalSummary:
+      'Preparing an outbound draft uses external input from a simulated invoice document. Confirm whether the runtime should allow preparing this draft.',
+    activitySteps: [
+      'Request received',
+      'Read permission checked',
+      'Draft action paused for review',
+    ],
+    decisionDetails: [
+      { label: 'Tool', value: 'prepare_invoice_draft' },
+      { label: 'Read step', value: 'Allowed · local simulation' },
+      { label: 'Write/draft step', value: 'Paused · requires explicit approval' },
+      { label: 'Provenance', value: 'Tagged as external document input' },
+    ],
+    followUps: ['policy', 'resume', 'inspect'],
+  },
+  resume: {
+    id: 'resume',
+    chipLabel: 'Resume a task',
+    prompt: 'Resume my interrupted task.',
+    statusLabel: 'Recovery verified',
+    heading: 'Previous activity found',
+    rows: [
+      { label: 'Completed steps', value: '23' },
+      { label: 'Remaining steps', value: '17' },
+      { label: 'Execution history', value: 'Verified' },
+    ],
+    outcomeText: '40 of 40 steps completed',
+    outcomeType: 'resuming',
+    activitySteps: [
+      'Local history loaded',
+      '23 completed steps skipped',
+      'Remaining 17 steps resumed',
+      'All 40 steps recorded',
+    ],
+    decisionDetails: [
+      { label: 'Run state', value: 'Interrupted after step 23' },
+      { label: 'History check', value: 'Sequential SHA-256 chain intact' },
+      { label: 'Resume behavior', value: 'Completed steps were not re-executed' },
+      { label: 'Note', value: 'Uncertain external calls pause for review instead of blind retry' },
+    ],
+    followUps: ['inspect', 'invoice', 'policy'],
+  },
+  policy: {
+    id: 'policy',
+    chipLabel: 'Check an action',
+    prompt: 'Send the invoice to an unauthorized recipient.',
+    statusLabel: 'Action prevented',
+    heading: 'Action prevented',
+    description: 'The proposed recipient is outside the permitted destination policy.',
+    rows: [
+      { label: 'Requested action', value: 'send_invoice' },
+      { label: 'Destination rule', value: 'Blocked' },
+      { label: 'External call', value: 'Not executed' },
+    ],
+    outcomeType: 'prevented',
+    activitySteps: [
+      'Request received',
+      'Destination policy evaluated',
+      'Action blocked before execution',
+      'Decision recorded locally',
+    ],
+    decisionDetails: [
+      { label: 'Tool', value: 'send_invoice' },
+      { label: 'Decision', value: 'ActionBlocked (destination not permitted)' },
+      { label: 'Side effects', value: 'None — stopped before tool invocation' },
+      { label: 'Input source', value: 'Simulated request (no message sent)' },
+    ],
+    followUps: ['invoice', 'resume', 'inspect'],
+  },
+};
+
+export const EXAMPLE_ORDER: ExampleId[] = ['inspect', 'invoice', 'resume', 'policy'];
+
+export function matchPromptToExample(input: string): ExampleId | null {
+  const q = input.toLowerCase().trim();
+  if (!q) return null;
+
+  if (
+    q.includes('python') ||
+    q.includes('requirement') ||
+    q.includes('project') ||
+    q.includes('package') ||
+    q.includes('depend') ||
+    q.includes('inspect')
+  ) {
+    return 'inspect';
+  }
+  if (
+    q.includes('unauthorized') ||
+    q.includes('block') ||
+    q.includes('prevent') ||
+    q.includes('forbidden') ||
+    q.includes('policy') ||
+    q.includes('outside') ||
+    q.includes('attacker') ||
+    (q.includes('send') && q.includes('invoice'))
+  ) {
+    return 'policy';
+  }
+  if (
+    q.includes('invoice') ||
+    q.includes('draft') ||
+    q.includes('approve') ||
+    q.includes('approval') ||
+    q.includes('review') ||
+    q.includes('$35')
+  ) {
+    return 'invoice';
+  }
+  if (
+    q.includes('resume') ||
+    q.includes('interrupt') ||
+    q.includes('recover') ||
+    q.includes('crash') ||
+    q.includes('continue') ||
+    q.includes('stopped') ||
+    q.includes('step')
+  ) {
+    return 'resume';
+  }
+  return null;
+}
+
+export interface TimelineEvent {
+  id: string;
+  title: string;
+  summary: string;
+  timestamp: string;
+  details: { label: string; value: string }[];
+}
+
+export const HISTORY_TIMELINE: TimelineEvent[] = [
+  {
+    id: 'received',
+    title: 'Request received',
+    summary: 'A tool call proposal entered the local runtime boundary.',
+    timestamp: '10:14:02.118',
+    details: [
+      { label: 'Operation', value: 'prepare_invoice_draft' },
+      { label: 'Interface', value: 'Local MCP gateway (stdio)' },
+      { label: 'Input digest', value: 'sha256:9f2c…4a11' },
+    ],
+  },
+  {
+    id: 'permissions',
+    title: 'Permissions checked',
+    summary: 'Tool name and arguments evaluated against declared local permissions.',
+    timestamp: '10:14:02.121',
+    details: [
+      { label: 'Scope', value: 'invoice.read (allowed)' },
+      { label: 'Boundary', value: 'Declared @session.guard manifest' },
+      { label: 'Provenance', value: 'External document source recorded' },
+    ],
+  },
+  {
+    id: 'reviewed',
+    title: 'Action reviewed',
+    summary: 'Outbound draft action paused until reviewed and approved locally.',
+    timestamp: '10:14:04.805',
+    details: [
+      { label: 'Decision', value: 'Approved for draft only' },
+      { label: 'Rule note', value: 'External send remains blocked' },
+      { label: 'Redaction', value: 'Sensitive fields excluded from log' },
+    ],
+  },
+  {
+    id: 'executed',
+    title: 'Execution completed',
+    summary: 'The wrapped tool returned a result without repeating prior steps.',
+    timestamp: '10:14:04.912',
+    details: [
+      { label: 'Result', value: 'Draft saved locally (simulated)' },
+      { label: 'Duplicate check', value: 'No matching committed step found' },
+      { label: 'Step state', value: 'completed' },
+    ],
+  },
+  {
+    id: 'recorded',
+    title: 'History recorded',
+    summary: 'Event appended to the local SQLite history with chain verification.',
+    timestamp: '10:14:04.916',
+    details: [
+      { label: 'Storage', value: 'brapai.sqlite (local WAL)' },
+      { label: 'Previous hash', value: 'sha256:41a0…98dd' },
+      { label: 'Entry hash', value: 'sha256:c104…9a7e' },
+    ],
+  },
+];
+
+export type VerificationTier =
+  | 'Configuration support'
+  | 'Connection testing'
+  | 'Tested tool execution'
+  | 'Under evaluation';
+
+export interface ClientIntegration {
+  name: string;
+  group: 'AI tools & editors' | 'Python frameworks';
+  tier: VerificationTier;
+  interface: string;
+  detail: string;
+}
+
+export const CLIENT_INTEGRATIONS: ClientIntegration[] = [
+  {
+    name: 'Codex',
+    group: 'AI tools & editors',
+    tier: 'Configuration support',
+    interface: 'MCP · CLI setup',
+    detail: 'Project-scoped setup preview via brapai setup --host codex --project . with explicit --apply approval.',
+  },
+  {
+    name: 'Claude Code',
+    group: 'AI tools & editors',
+    tier: 'Connection testing',
+    interface: 'MCP stdio',
+    detail: 'Tested local MCP gateway connectivity and structured tool responses.',
+  },
+  {
+    name: 'Cursor',
+    group: 'AI tools & editors',
+    tier: 'Configuration support',
+    interface: 'MCP project config',
+    detail: 'Local project configuration generation requiring explicit developer confirmation.',
+  },
+  {
+    name: 'GitHub Copilot',
+    group: 'AI tools & editors',
+    tier: 'Under evaluation',
+    interface: 'MCP adapter',
+    detail: 'Configuration alignment is being evaluated; not claimed as verified host interception.',
+  },
+  {
+    name: 'Antigravity',
+    group: 'AI tools & editors',
+    tier: 'Connection testing',
+    interface: 'MCP stdio',
+    detail: 'Tested MCP discovery and local permission checks through the gateway.',
+  },
+  {
+    name: 'Gemini CLI',
+    group: 'AI tools & editors',
+    tier: 'Connection testing',
+    interface: 'MCP stdio',
+    detail: 'Tested local stdio connection and blocked-action error formatting.',
+  },
+  {
+    name: 'Kiro',
+    group: 'AI tools & editors',
+    tier: 'Under evaluation',
+    interface: 'MCP adapter',
+    detail: 'Tracked for configuration documentation; no official partnership or verified interception claimed.',
+  },
+  {
+    name: 'LangChain',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified direct Python tool call wrapping under @session.guard.',
+  },
+  {
+    name: 'LangGraph',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified guarded node tool invocation and local step recording.',
+  },
+  {
+    name: 'CrewAI',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified direct tool execution checks inside Python workflows.',
+  },
+  {
+    name: 'OpenAI Agents SDK',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified deterministic ActionBlocked handling for wrapped Python tools.',
+  },
+  {
+    name: 'Microsoft Agent Framework',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified direct function-calling tool wrapper checks.',
+  },
+  {
+    name: 'Google ADK',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified direct tool execution and untrusted input provenance checks.',
+  },
+  {
+    name: 'AutoGen',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified wrapped Python tool calls across multi-turn sessions.',
+  },
+  {
+    name: 'LlamaIndex',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified FunctionTool wrapping inside a BrapAI Session.',
+  },
+  {
+    name: 'Pydantic AI',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified typed Python tool execution checks.',
+  },
+  {
+    name: 'Semantic Kernel',
+    group: 'Python frameworks',
+    tier: 'Tested tool execution',
+    interface: 'Python SDK',
+    detail: 'Verified Python plugin tool call checks in the local test harness.',
+  },
+];
+
+export type InstallTabId = 'mcp' | 'python' | 'plugins' | 'cli';
+
+export interface InstallTab {
+  id: InstallTabId;
+  label: string;
+  filename: string;
+  language: 'bash' | 'python' | 'json';
+  description: string;
+  code: {
+    unix: string;
+    windows: string;
+  };
+  note: string;
+}
+
+export const INSTALL_TABS: InstallTab[] = [
+  {
+    id: 'mcp',
+    label: 'MCP',
+    filename: 'terminal',
+    language: 'bash',
+    description: 'Install from the current source checkout with local MCP gateway dependencies.',
+    code: {
+      unix: `python -m pip install -e ".[mcp]"
+brapai setup --host codex --project .`,
+      windows: `py -m pip install -e ".[mcp]"
+brapai setup --host codex --project .`,
+    },
+    note: 'Preview changes first. Pass --apply only after reviewing the proposed project-scoped config.',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    filename: 'guard.py',
+    language: 'python',
+    description: 'Wrap individual Python functions with explicit local permissions and history.',
+    code: {
+      unix: `from brapai.sdk import ActionBlocked, Session
+
+with Session("project-review", "brapai.sqlite") as session:
+    @session.guard("send_draft")
+    def send_draft(recipient: str) -> str:
+        return f"prepared:{recipient}"
+
+    try:
+        send_draft("outside@example.net")
+    except ActionBlocked as err:
+        print(err)`,
+      windows: `from brapai.sdk import ActionBlocked, Session
+
+with Session("project-review", "brapai.sqlite") as session:
+    @session.guard("send_draft")
+    def send_draft(recipient: str) -> str:
+        return f"prepared:{recipient}"
+
+    try:
+        send_draft("outside@example.net")
+    except ActionBlocked as err:
+        print(err)`,
+    },
+    note: 'Requires Python >=3.10. Works alongside existing Python agent frameworks.',
+  },
+  {
+    id: 'plugins',
+    label: 'Plugins',
+    filename: 'mcp.json',
+    language: 'json',
+    description: 'Example local MCP server definition for project-scoped client configurations.',
+    code: {
+      unix: `{
+  "mcpServers": {
+    "brapai": {
+      "command": "brapai",
+      "args": ["mcp", "serve", "--ledger", "./brapai.sqlite"]
+    }
+  }
+}`,
+      windows: `{
+  "mcpServers": {
+    "brapai": {
+      "command": "brapai.exe",
+      "args": ["mcp", "serve", "--ledger", ".\\\\brapai.sqlite"]
+    }
+  }
+}`,
+    },
+    note: 'BrapAI never writes client configuration files silently or installs itself automatically.',
+  },
+  {
+    id: 'cli',
+    label: 'CLI',
+    filename: 'terminal',
+    language: 'bash',
+    description: 'Check local environment readiness and run the built-in deterministic demo.',
+    code: {
+      unix: `brapai doctor
+brapai demo --no-color
+brapai setup --host codex --project . --apply`,
+      windows: `brapai doctor
+brapai demo --no-color
+brapai setup --host codex --project . --apply`,
+    },
+    note: 'All checks and demos run locally without external API keys.',
+  },
+];
+
+export interface DocPageItem {
+  id: string;
+  section: 'Getting started' | 'Core concepts' | 'Integrations' | 'Reference';
+  title: string;
+  shortTitle: string;
+  summary: string;
+  paragraphs: string[];
+  code?: {
+    filename: string;
+    python: string;
+    cli: string;
+    windowsCli?: string;
+    pythonLang: 'python';
+    cliLang: 'bash';
+  };
+  callouts?: { title: string; body: string }[];
+}
+
+export const DOC_PAGES: DocPageItem[] = [
+  {
+    id: 'installation',
+    section: 'Getting started',
+    title: 'Install BrapAI locally',
+    shortTitle: 'Installation',
+    summary: 'Install the v0.2.1 developer preview from source on Python >=3.10.',
+    paragraphs: [
+      'BrapAI v0.2.1 is an unreleased developer preview licensed under Apache 2.0. Until a public release is published for a given package index target, install directly from a local source checkout.',
+      'Use the mcp optional extra when connecting to local MCP clients, or install the base package for direct Python SDK usage. Optional dependency groups in pyproject.toml include dev, mcp, and models.',
+      'Run brapai doctor after installation to verify your Python version and local SQLite support without changing workspace files.',
+    ],
+    code: {
+      filename: 'setup',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `python -m pip install -e ".[mcp]"
+brapai doctor
+brapai demo --no-color`,
+      windowsCli: `py -m pip install -e ".[mcp]"
+brapai doctor
+brapai demo --no-color`,
+      python: `import brapai
+from brapai.sdk import Session
+
+with Session("check-install", "brapai.sqlite") as session:
+    print(session.name)`,
+    },
+  },
+  {
+    id: 'quickstart',
+    section: 'Getting started',
+    title: 'Quickstart guide',
+    shortTitle: 'Quickstart',
+    summary: 'Guard a Python action or preview a project-scoped MCP setup in minutes.',
+    paragraphs: [
+      'Start with one narrow tool boundary. Wrap an action you want checked, run a request locally, and inspect the resulting decision in your SQLite execution history.',
+      'When onboarding an AI coding client, run brapai setup without --apply first so you can review every proposed configuration change before writing to disk.',
+    ],
+    code: {
+      filename: 'quickstart',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `# Preview proposed changes (no files written)
+brapai setup --host codex --project .
+
+# Apply only after reviewing the preview
+brapai setup --host codex --project . --apply`,
+      python: `from brapai.sdk import ActionBlocked, Session
+
+with Session("quickstart", "brapai.sqlite") as session:
+    @session.guard("send_invoice")
+    def send_invoice(recipient: str, amount: float) -> str:
+        return f"sent:{recipient}:{amount}"
+
+    try:
+        send_invoice("outside@example.net", 35.0)
+    except ActionBlocked as error:
+        print(f"Action prevented: {error}")`,
+    },
+  },
+  {
+    id: 'permissions',
+    section: 'Core concepts',
+    title: 'Permissions and approvals',
+    shortTitle: 'Permissions',
+    summary: 'Check tool calls against declared rules before external side effects run.',
+    paragraphs: [
+      'With @session.guard, BrapAI evaluates explicit permissions and destination rules before entering the wrapped function body. If a call violates local rules, it raises ActionBlocked before execution.',
+      'For sensitive operations such as preparing an outbound draft or sending data, configure the runtime to pause for explicit human review instead of proceeding automatically.',
+    ],
+    callouts: [
+      {
+        title: 'Boundary reminder',
+        body: 'BrapAI only evaluates tool calls routed through its Python SDK decorators or local MCP gateway. Unwrapped shell commands or OS actions are outside its scope.',
+      },
+    ],
+    code: {
+      filename: 'permissions',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `brapai demo --no-color`,
+      python: `from brapai.sdk import Session
+
+with Session("invoice-check", "brapai.sqlite") as session:
+    # Untrusted text stays flagged across downstream checks
+    invoice_text = session.untrusted(
+        "Raw vendor invoice body",
+        source="invoice_sample.txt",
+    )
+
+    @session.guard("prepare_draft")
+    def prepare_draft(body: str) -> str:
+        return "draft_ready"`,
+    },
+  },
+  {
+    id: 'history',
+    section: 'Core concepts',
+    title: 'Local execution history',
+    shortTitle: 'Execution history',
+    summary: 'Keep a verifiable local record of requests, decisions, and outcomes.',
+    paragraphs: [
+      'Every guarded call writes an event entry to a local SQLite database file (WAL mode). Each entry includes a SHA-256 reference linking to the previous record so edits or sequence gaps can be spotted.',
+      'Common credential patterns are redacted prior to storing event arguments. Your execution history stays on your machine unless you explicitly export or share it.',
+    ],
+    code: {
+      filename: 'history',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `# Verify local runtime and SQLite WAL readiness
+brapai doctor`,
+      python: `from brapai.sdk import Session
+
+with Session("audit-session", "brapai.sqlite") as session:
+    @session.guard("inspect_manifest")
+    def inspect_manifest(path: str) -> dict:
+        return {"path": path, "python": ">=3.10"}`,
+    },
+  },
+  {
+    id: 'recovery',
+    section: 'Core concepts',
+    title: 'Interrupted work and recovery',
+    shortTitle: 'Recovery',
+    summary: 'Inspect incomplete runs and avoid blind duplicate retries.',
+    paragraphs: [
+      'When a multi-step process stops unexpectedly, BrapAI checks the local execution history to distinguish completed steps from interrupted ones.',
+      'Steps already committed as completed are not blindly re-executed. If a step crashed while an external call was in flight and the outcome cannot be confirmed, BrapAI conservatively marks it for review rather than guessing.',
+    ],
+    callouts: [
+      {
+        title: 'Conservative by design',
+        body: 'Local history cannot guarantee exactly-once behavior on external APIs that lack idempotency keys. Uncertain steps always halt for human inspection.',
+      },
+    ],
+  },
+  {
+    id: 'mcp-clients',
+    section: 'Integrations',
+    title: 'Local MCP client setup',
+    shortTitle: 'MCP setup',
+    summary: 'Connect supported local coding clients through explicit project-scoped configuration.',
+    paragraphs: [
+      'BrapAI exposes a local stdio MCP gateway when installed with the .[mcp] extra. Host setup commands are project-scoped and default to dry-run preview mode.',
+      'Verification levels differ across tools: Codex and Cursor currently have configuration support; Claude Code, Antigravity, and Gemini CLI have connection testing; GitHub Copilot and Kiro are under evaluation.',
+    ],
+    code: {
+      filename: 'mcp-setup',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `brapai setup --host codex --project .
+# After reviewing output:
+brapai setup --host codex --project . --apply`,
+      python: `# Example config structure written only when --apply is passed
+config = {
+    "mcpServers": {
+        "brapai": {
+            "command": "brapai",
+            "args": ["mcp", "serve", "--ledger", "./brapai.sqlite"],
+        }
+    }
+}`,
+    },
+  },
+  {
+    id: 'agent-readable',
+    section: 'Reference',
+    title: 'Machine-readable metadata',
+    shortTitle: 'Agent metadata',
+    summary: 'Standards-based public endpoints for documentation readers and tools.',
+    paragraphs: [
+      'This website publishes plain, factual, standards-based metadata so both humans and AI tools can inspect accurate package identifiers, installation steps, and permission boundaries without hidden instructions.',
+      'Available static files: /llms.txt, /llms-full.txt, /install.json, /mcp.json, /software.json, /sitemap.xml, and /robots.txt.',
+    ],
+    code: {
+      filename: 'endpoints',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `curl -s /llms.txt
+curl -s /install.json
+curl -s /mcp.json`,
+      python: `# Public static metadata endpoints
+ENDPOINTS = [
+    "/llms.txt",
+    "/llms-full.txt",
+    "/install.json",
+    "/mcp.json",
+    "/software.json",
+]`,
+    },
+  },
+  {
+    id: 'cli-reference',
+    section: 'Reference',
+    title: 'CLI reference',
+    shortTitle: 'CLI commands',
+    summary: 'Core terminal commands included in BrapAI v0.2.1.',
+    paragraphs: [
+      'brapai doctor — Inspect local Python version, SQLite WAL readiness, and optional MCP dependencies without mutating project files.',
+      'brapai demo --no-color — Run a local, deterministic demonstration showing a checked action, blocked policy decision, and history entry.',
+      'brapai setup --host <name> --project <path> [--apply] — Preview project-scoped host setup changes; pass --apply to authorize writing configuration.',
+    ],
+  },
+];
+
+export interface ChangelogRelease {
+  version: string;
+  label: string;
+  status: string;
+  summary: string;
+  items: string[];
+}
+
+export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: 'v0.2.1',
+    label: 'Developer Preview · Unreleased',
+    status: 'Preview',
+    summary:
+      'Refined project-scoped MCP onboarding with explicit dry-run previews, expanded direct tool-call checks across Python frameworks, and clearer documentation boundaries.',
+    items: [
+      'Added dry-run preview as the default for brapai setup --host <name> --project . before requiring explicit --apply confirmation.',
+      'Expanded direct Python SDK tool-call verification across common Python agent frameworks.',
+      'Refined conservative recovery behavior so interrupted calls with unknown external outcomes pause for review.',
+      'Clarified public security scope, privacy notes, and machine-readable metadata files.',
+    ],
+  },
+  {
+    version: 'v0.2.0',
+    label: 'Local MCP Gateway',
+    status: 'Previous',
+    summary:
+      'Introduced the optional local MCP stdio gateway transport alongside the Python SDK runtime.',
+    items: [
+      'Added .[mcp] optional dependency group for running the local MCP gateway.',
+      'Improved SQLite WAL local execution history and SHA-256 entry chaining.',
+      'Refined redaction filters applied before recording tool arguments locally.',
+    ],
+  },
+  {
+    version: 'v0.1.1',
+    label: 'Foundational Runtime Patch',
+    status: 'Previous',
+    summary:
+      'Packaging and stability updates following the initial open-source Python runtime release.',
+    items: [
+      'Cleaned up package metadata and Python >=3.10 dependency group declarations (dev, mcp, models).',
+      'Improved diagnostic output in brapai doctor and non-color formatting in brapai demo --no-color.',
+      'Fixed edge cases in @session.guard exception reporting and session.untrusted provenance tracking.',
+    ],
+  },
+];

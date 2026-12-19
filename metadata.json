@@ -1,0 +1,6 @@
+{
+  "name": "BrapAI — The Execution Layer for AI Agents",
+  "description": "Open-source execution and governance runtime for AI agents. Intelligence decides. BrapAI governs execution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
