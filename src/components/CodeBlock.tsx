@@ -5,7 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 
 interface CodeBlockProps {
   code: string;
-  language: 'python' | 'bash' | 'json';
+  language: 'python' | 'bash' | 'json' | 'markdown' | 'xml' | 'text';
   filename?: string;
   className?: string;
 }

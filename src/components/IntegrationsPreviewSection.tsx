@@ -75,13 +75,13 @@ export function IntegrationsPreviewSection() {
             to="/integrations"
             className="group flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)]/45 p-5 transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-secondary)]"
           >
-            <div className="flex items-center -space-x-2">
+            <div className="flex items-center gap-2.5">
               {FRAMEWORK_STACK.map((fw) => (
                 <IntegrationLogo
                   key={fw}
                   name={fw}
                   size="sm"
-                  className="ring-2 ring-[var(--bg-primary)] transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="transition-transform duration-200 group-hover:scale-105"
                 />
               ))}
             </div>

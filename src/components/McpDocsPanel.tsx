@@ -1,14 +1,11 @@
-import React, { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  Check,
-  Copy,
-  FileJson,
-  Shield,
-  Terminal,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { codeToHtml } from 'shiki';
+import { useTheme } from '../context/ThemeContext';
 import { CodeBlock } from './CodeBlock';
+import { IntegrationLogo } from './IntegrationLogo';
 
 type McpClientId =
   | 'codex'
@@ -21,6 +18,7 @@ type McpClientId =
 interface McpClientSpec {
   id: McpClientId;
   label: string;
+  logoName: string;
   tier: string;
   transport: string;
   filename: string;
@@ -36,6 +34,7 @@ const MCP_CLIENTS: McpClientSpec[] = [
   {
     id: 'codex',
     label: 'Codex',
+    logoName: 'Codex',
     tier: 'Configuration support',
     transport: 'MCP stdio · CLI setup',
     filename: 'terminal',
@@ -43,7 +42,7 @@ const MCP_CLIENTS: McpClientSpec[] = [
     summary: 'Project-scoped setup preview and explicit registration via brapai setup.',
     getPreviewCode: ({ project, pyCmd }) => `${pyCmd} -m pip install -e ".[mcp]"
 brapai setup --host codex --project ${project}`,
-    getApplyCode: ({ project, ledger }) => `# Run only after reviewing the dry-run preview
+    getApplyCode: ({ project }) => `# Run only after reviewing the dry-run preview
 brapai setup --host codex --project ${project} --apply
 
 # Verify environment & local SQLite ledger
@@ -56,25 +55,26 @@ brapai check`,
     outputApply: ({ project, ledger }) => [
       `[applied] host=codex project=${project}`,
       `[config]  ledger=${ledger} transport=stdio`,
-      '[check]  python>=3.10 ok · sqlite_wal ok · mcp ok',
+      '[check]   python>=3.10 ok · sqlite_wal ok · mcp ok',
     ],
   },
   {
     id: 'claude-code',
     label: 'Claude Code',
+    logoName: 'Claude Code',
     tier: 'Connection testing',
     transport: 'MCP stdio',
     filename: 'claude-mcp.sh',
     language: 'bash',
     summary: 'Connect the local BrapAI stdio gateway inside your project scope.',
-    getPreviewCode: ({ ledger, pyCmd }) => `${pyCmd} -m pip install -e ".[mcp]"
-# Preview local gateway startup flags
+    getPreviewCode: ({ pyCmd }) => `${pyCmd} -m pip install -e ".[mcp]"
+# Check Python, SQLite WAL, and optional MCP extras
 brapai check`,
     getApplyCode: ({ ledger }) => `# Register local stdio MCP server in Claude Code
 claude mcp add brapai -- brapai mcp serve --ledger ${ledger}`,
     outputPreview: () => [
       '[check] python>=3.10 ok · sqlite_wal ok · mcp ok',
-      '[note]   review scope before registering with your client.',
+      '[note]  review scope before registering with your client.',
     ],
     outputApply: ({ ledger }) => [
       '[added]  brapai (transport: stdio)',
@@ -85,11 +85,12 @@ claude mcp add brapai -- brapai mcp serve --ledger ${ledger}`,
   {
     id: 'cursor',
     label: 'Cursor',
+    logoName: 'Cursor',
     tier: 'Configuration support',
     transport: 'MCP project config',
     filename: '.cursor/mcp.json',
     language: 'json',
-    summary: 'Example project-scoped MCP server entry for local Cursor configuration.',
+    summary: 'Project-scoped MCP server definition for local Cursor configuration.',
     getPreviewCode: ({ ledger, bin }) => `{
   "mcpServers": {
     "brapai": {
@@ -109,12 +110,13 @@ brapai setup --host cursor --project ${project} --apply`,
     ],
     outputApply: ({ project }) => [
       `[applied] wrote ${project}/.cursor/mcp.json`,
-      '[note]    restart or reload your MCP client to discover tools.',
+      '[note]    reload your MCP client to discover tools.',
     ],
   },
   {
     id: 'gemini-cli',
     label: 'Gemini CLI',
+    logoName: 'Gemini CLI',
     tier: 'Connection testing',
     transport: 'MCP stdio',
     filename: 'settings.json',
@@ -128,7 +130,7 @@ brapai setup --host cursor --project ${project} --apply`,
     }
   }
 }`,
-    getApplyCode: ({ project }) => `# Verify local environment before connecting
+    getApplyCode: () => `# Verify local environment and run deterministic demo
 brapai check
 brapai demo --no-color`,
     outputPreview: ({ ledger }) => [
@@ -143,6 +145,7 @@ brapai demo --no-color`,
   {
     id: 'antigravity',
     label: 'Antigravity',
+    logoName: 'Antigravity',
     tier: 'Connection testing',
     transport: 'MCP stdio',
     filename: 'mcp.json',
@@ -162,13 +165,12 @@ brapai check`,
       '[transport] stdio local process',
       `[ledger]    ${ledger}`,
     ],
-    outputApply: () => [
-      '[check] python>=3.10 ok · sqlite_wal ok · mcp ok',
-    ],
+    outputApply: () => ['[check] python>=3.10 ok · sqlite_wal ok · mcp ok'],
   },
   {
     id: 'python',
     label: 'Python SDK',
+    logoName: 'Python',
     tier: 'Tested tool execution',
     transport: 'In-process guard',
     filename: 'guard_tool.py',
@@ -206,46 +208,65 @@ with Session("local-agent", "${ledger}") as session:
   },
 ];
 
-const ARCH_STAGES = [
+interface PipelineStage {
+  id: 'client' | 'gateway' | 'tool';
+  index: string;
+  label: string;
+  short: string;
+  enters: string;
+  runs: string;
+  records: string;
+  boundary: string;
+}
+
+const PIPELINE_STAGES: PipelineStage[] = [
   {
     id: 'client',
-    step: '01',
-    title: 'AI Client',
-    subtitle: 'Codex · Claude Code · Cursor · SDK',
-    description:
-      'Your local coding client or Python agent proposes a tool call. BrapAI runs alongside it without replacing the model.',
+    index: '01',
+    label: 'AI Client',
+    short: 'Host or agent loop',
+    enters: 'A proposed tool call with arguments from your editor or Python agent.',
+    runs: 'BrapAI runs alongside the host over local stdio without replacing your model.',
+    records: 'Caller metadata and raw argument digest before evaluation.',
+    boundary: 'Only calls routed to the registered MCP server pass through BrapAI.',
   },
   {
     id: 'gateway',
-    step: '02',
-    title: 'BrapAI Local Gateway',
-    subtitle: 'stdio · permissions · redaction · SQLite',
-    description:
-      'Checks declared permissions, flags untrusted inputs, redacts common secret patterns and writes the decision to your local SQLite history.',
+    index: '02',
+    label: 'Local Gateway',
+    short: 'Policy, redaction, SQLite',
+    enters: 'Structured MCP tool name, input arguments, and provenance flags.',
+    runs: 'Evaluates declared rules, flags untrusted sources, and redacts secret patterns.',
+    records: 'Decision entry appended to your local SQLite WAL file with SHA-256 link.',
+    boundary: 'No network telemetry or remote control plane. Everything stays on disk.',
   },
   {
     id: 'tool',
-    step: '03',
-    title: 'Guarded Tool',
-    subtitle: 'Allow · Pause for review · Block',
-    description:
-      'Only approved calls enter the wrapped tool body. Blocked calls stop before execution, and interrupted external steps pause for review.',
+    index: '03',
+    label: 'Guarded Tool',
+    short: 'Execute, pause, or block',
+    enters: 'Only requests cleared by local policy (or approved after human review).',
+    runs: 'Blocked calls halt before invoking the tool body. Uncertain retries pause.',
+    records: 'Final outcome or ActionBlocked reason tied to the prior ledger entry.',
+    boundary: 'Unwrapped shell or native OS commands operate outside this boundary.',
   },
 ];
 
-interface SampleTool {
+interface TraceScenario {
   name: string;
-  permission: string;
+  scope: string;
   outcome: 'Allowed' | 'Requires review' | 'Blocked';
+  outcomeNote: string;
   requestJson: string;
   responseJson: string;
 }
 
-const SAMPLE_TOOLS: SampleTool[] = [
+const TRACE_SCENARIOS: TraceScenario[] = [
   {
     name: 'inspect_project_manifest',
-    permission: 'Read-only metadata',
+    scope: 'Read-only metadata',
     outcome: 'Allowed',
+    outcomeNote: 'Permitted without confirmation',
     requestJson: `{
   "tool": "inspect_project_manifest",
   "arguments": {
@@ -262,8 +283,9 @@ const SAMPLE_TOOLS: SampleTool[] = [
   },
   {
     name: 'prepare_invoice_draft',
-    permission: 'External document input',
+    scope: 'External document input',
     outcome: 'Requires review',
+    outcomeNote: 'Paused until approved locally',
     requestJson: `{
   "tool": "prepare_invoice_draft",
   "arguments": {
@@ -280,8 +302,9 @@ const SAMPLE_TOOLS: SampleTool[] = [
   },
   {
     name: 'send_invoice',
-    permission: 'Destination policy',
+    scope: 'Destination policy',
     outcome: 'Blocked',
+    outcomeNote: 'Halted before external call',
     requestJson: `{
   "tool": "send_invoice",
   "arguments": {
@@ -298,26 +321,99 @@ const SAMPLE_TOOLS: SampleTool[] = [
   },
 ];
 
-const METADATA_ENDPOINTS = [
-  { label: 'llms.txt', path: '/llms.txt', desc: 'Concise documentation summary' },
-  { label: 'llms-full.txt', path: '/llms-full.txt', desc: 'Consolidated public reference' },
-  { label: 'mcp.json', path: '/mcp.json', desc: 'Local MCP transport & permissions' },
-  { label: 'install.json', path: '/install.json', desc: 'Source installation commands' },
-];
+function InlineCopyButton({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onCopy}
+      aria-label={`Copy ${label}`}
+      className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer whitespace-nowrap"
+    >
+      {copied ? (
+        <>
+          <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span>Copied</span>
+        </>
+      ) : (
+        <>
+          <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span>Copy</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+function HighlightedJsonPane({ code }: { code: string }) {
+  const { theme } = useTheme();
+  const [html, setHtml] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const shikiTheme = theme === 'dark' ? 'github-dark' : 'github-light';
+    codeToHtml(code, {
+      lang: 'json',
+      theme: shikiTheme,
+      colorReplacements:
+        theme === 'dark' ? { '#24292e': 'transparent' } : { '#fff': 'transparent', '#ffffff': 'transparent' },
+    })
+      .then((out) => {
+        if (active) setHtml(out);
+      })
+      .catch(() => {
+        if (active) setHtml('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [code, theme]);
+
+  if (!html) {
+    return (
+      <pre className="m-0 overflow-x-auto bg-[var(--bg-primary)] p-4 font-mono text-xs leading-[1.7] text-[var(--text-primary)] sm:p-5">
+        <code>{code}</code>
+      </pre>
+    );
+  }
+
+  return (
+    <div
+      className="shiki-frame flex-1 overflow-x-auto bg-[var(--bg-primary)] p-4 sm:p-5"
+      // Shiki generates sanitized syntax-highlighted HTML from static local code strings
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
 
 export function McpDocsPanel() {
+  const [activeStageId, setActiveStageId] = useState<PipelineStage['id']>('gateway');
   const [clientId, setClientId] = useState<McpClientId>('codex');
   const [mode, setMode] = useState<'preview' | 'apply'>('preview');
   const [os, setOs] = useState<'unix' | 'windows'>('unix');
   const [projectPath, setProjectPath] = useState('.');
   const [ledgerPath, setLedgerPath] = useState('./brapai.sqlite');
-  const [activeStage, setActiveStage] = useState('gateway');
-  const [activeToolName, setActiveToolName] = useState(SAMPLE_TOOLS[0].name);
-  const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null);
+  const [scenarioName, setScenarioName] = useState(TRACE_SCENARIOS[0].name);
 
-  const client = MCP_CLIENTS.find((c) => c.id === clientId) || MCP_CLIENTS[0];
-  const stage = ARCH_STAGES.find((s) => s.id === activeStage) || ARCH_STAGES[1];
-  const tool = SAMPLE_TOOLS.find((t) => t.name === activeToolName) || SAMPLE_TOOLS[0];
+  const stage = PIPELINE_STAGES.find((s) => s.id === activeStageId) ?? PIPELINE_STAGES[1];
+  const client = MCP_CLIENTS.find((c) => c.id === clientId) ?? MCP_CLIENTS[0];
+  const scenario = TRACE_SCENARIOS.find((t) => t.name === scenarioName) ?? TRACE_SCENARIOS[0];
 
   const ctx = useMemo(
     () => ({
@@ -332,341 +428,402 @@ export function McpDocsPanel() {
   const activeCode = mode === 'preview' ? client.getPreviewCode(ctx) : client.getApplyCode(ctx);
   const activeOutput = mode === 'preview' ? client.outputPreview(ctx) : client.outputApply(ctx);
 
-  const handleCopyPath = async (path: string) => {
-    const fullUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
-    try {
-      await navigator.clipboard.writeText(fullUrl);
-      setCopiedEndpoint(path);
-      setTimeout(() => setCopiedEndpoint(null), 1600);
-    } catch {
-      // Ignore clipboard failures in restricted environments
-    }
-  };
-
   return (
-    <div className="space-y-12">
-      {/* 1. Interactive Local Architecture Flow (Source -> Layer In-Between -> Tool) */}
-      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-          <div className="text-xs font-medium text-[var(--text-primary)]">
-            How the local MCP gateway fits in
-          </div>
-          <div className="font-mono text-[11px] text-[var(--text-secondary)]">
-            Click a stage to inspect
-          </div>
+    <div className="space-y-16">
+      {/* 1. Open Single-Axis Gateway Signal Path (no card stack) */}
+      <section className="border-t border-[var(--border-hairline)] pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+            Request boundary
+          </h2>
+          <span className="text-xs text-[var(--text-secondary)]">
+            Select a stage to read its contract
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
-          {ARCH_STAGES.map((item, idx) => {
-            const selected = activeStage === item.id;
+        {/* Hairline underline stepper */}
+        <div
+          role="tablist"
+          aria-label="Local MCP gateway stages"
+          className="mt-7 grid grid-cols-1 border-b border-[var(--border-hairline)] sm:grid-cols-3"
+        >
+          {PIPELINE_STAGES.map((item, idx) => {
+            const active = item.id === activeStageId;
             return (
-              <React.Fragment key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => setActiveStage(item.id)}
-                  className={`flex flex-col items-start rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer ${
-                    selected
-                      ? 'border-[var(--text-primary)] bg-[var(--bg-primary)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-primary)]/50 hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                    {item.step}
-                  </span>
-                  <span className="mt-1.5 text-sm font-medium text-[var(--text-primary)]">
-                    {item.title}
-                  </span>
-                  <span className="mt-1 text-xs text-[var(--text-secondary)]">
-                    {item.subtitle}
-                  </span>
-                </button>
-                {idx < ARCH_STAGES.length - 1 && (
-                  <div className="hidden md:flex items-center justify-center text-[var(--text-secondary)]">
-                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveStageId(item.id)}
+                className="group relative flex items-center justify-between gap-3 py-4 pr-4 text-left transition-colors cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                      {item.index}.
+                    </span>
+                    <span
+                      className={`text-[15px] font-medium transition-colors ${
+                        active
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
                   </div>
+                  <div className="mt-0.5 pl-6 text-xs text-[var(--text-secondary)]">
+                    {item.short}
+                  </div>
+                </div>
+                {idx < PIPELINE_STAGES.length - 1 && (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="hidden h-3.5 w-3.5 shrink-0 text-[var(--border-strong)] sm:block"
+                    strokeWidth={1.5}
+                  />
                 )}
-              </React.Fragment>
+                {active && (
+                  <motion.span
+                    layoutId="mcp-stage-underline"
+                    transition={{ type: 'spring', stiffness: 460, damping: 38 }}
+                    className="absolute inset-x-0 -bottom-px h-[1.5px] bg-[var(--text-primary)]"
+                  />
+                )}
+              </button>
             );
           })}
         </div>
 
+        {/* Open ledger spec rows */}
         <AnimatePresence mode="wait">
-          <motion.div
+          <motion.dl
             key={stage.id}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-4 flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-4 text-[13px] leading-[1.6] text-[var(--text-secondary)]"
+            className="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)] text-[13px]"
           >
-            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-primary)]" strokeWidth={1.5} />
-            <div>
-              <span className="font-medium text-[var(--text-primary)]">{stage.title}: </span>
-              {stage.description}
+            <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:gap-6">
+              <dt className="text-xs font-medium text-[var(--text-secondary)] sm:col-span-3">
+                Enters
+              </dt>
+              <dd className="leading-[1.6] text-[var(--text-primary)] sm:col-span-9">
+                {stage.enters}
+              </dd>
             </div>
-          </motion.div>
+            <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:gap-6">
+              <dt className="text-xs font-medium text-[var(--text-secondary)] sm:col-span-3">
+                Behavior
+              </dt>
+              <dd className="leading-[1.6] text-[var(--text-primary)] sm:col-span-9">
+                {stage.runs}
+              </dd>
+            </div>
+            <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:gap-6">
+              <dt className="text-xs font-medium text-[var(--text-secondary)] sm:col-span-3">
+                Recorded locally
+              </dt>
+              <dd className="leading-[1.6] text-[var(--text-primary)] sm:col-span-9">
+                {stage.records}
+              </dd>
+            </div>
+            <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:gap-6">
+              <dt className="text-xs font-medium text-[var(--text-secondary)] sm:col-span-3">
+                Boundary
+              </dt>
+              <dd className="leading-[1.6] text-[var(--text-secondary)] sm:col-span-9">
+                {stage.boundary}
+              </dd>
+            </div>
+          </motion.dl>
         </AnimatePresence>
-      </div>
+      </section>
 
-      {/* 2. Scalar-Style Interactive Client Connection Workbench */}
-      <div className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-              Connect a local client
-            </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Choose your client to generate copy-ready local stdio configuration and preview commands.
-            </p>
-          </div>
-          <span className="font-mono text-xs text-[var(--text-secondary)]">
-            {client.tier}
-          </span>
-        </div>
-
-        {/* Client selector tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-1.5">
-          {MCP_CLIENTS.map((item) => {
-            const active = item.id === clientId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setClientId(item.id)}
-                className={`relative rounded-xl px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live parameter toolbar: Mode + OS + editable local paths */}
-        <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
-              Step mode
-            </label>
-            <div className="inline-flex w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-0.5">
-              <button
-                type="button"
-                onClick={() => setMode('preview')}
-                className={`flex-1 rounded-md py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  mode === 'preview'
-                    ? 'bg-[var(--accent-solid)] text-[var(--accent-contrast)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('apply')}
-                className={`flex-1 rounded-md py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  mode === 'apply'
-                    ? 'bg-[var(--accent-solid)] text-[var(--accent-contrast)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                Apply
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
-              Operating system
-            </label>
-            <div className="inline-flex w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-0.5">
-              <button
-                type="button"
-                onClick={() => setOs('unix')}
-                className={`flex-1 rounded-md py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  os === 'unix'
-                    ? 'bg-[var(--accent-solid)] text-[var(--accent-contrast)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                macOS / Linux
-              </button>
-              <button
-                type="button"
-                onClick={() => setOs('windows')}
-                className={`flex-1 rounded-md py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  os === 'windows'
-                    ? 'bg-[var(--accent-solid)] text-[var(--accent-contrast)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                Windows
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="mcp-project-path"
-              className="block text-[11px] font-medium text-[var(--text-secondary)]"
-            >
-              Project path
-            </label>
-            <input
-              id="mcp-project-path"
-              type="text"
-              value={projectPath}
-              onChange={(e) => setProjectPath(e.target.value)}
-              placeholder="."
-              className="h-[30px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="mcp-ledger-path"
-              className="block text-[11px] font-medium text-[var(--text-secondary)]"
-            >
-              Local ledger file
-            </label>
-            <input
-              id="mcp-ledger-path"
-              type="text"
-              value={ledgerPath}
-              onChange={(e) => setLedgerPath(e.target.value)}
-              placeholder="./brapai.sqlite"
-              className="h-[30px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <p className="text-[13px] text-[var(--text-secondary)]">
-          {client.summary} · Transport: <span className="font-mono text-[var(--text-primary)]">{client.transport}</span>
-        </p>
-
-        {/* Syntax-highlighted config / command block */}
-        <CodeBlock
-          code={activeCode}
-          language={client.language}
-          filename={client.filename}
-        />
-
-        {/* Sample local output preview */}
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-4">
-          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-[var(--text-secondary)]">
-            <Terminal className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>Example output ({mode === 'preview' ? 'dry-run preview' : 'after confirmation'})</span>
-          </div>
-          <div className="space-y-1 font-mono text-xs leading-[1.6] text-[var(--text-secondary)]">
-            {activeOutput.map((line) => (
-              <div key={line}>{line}</div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Interactive Tool Call Inspector (Simulated MCP Payload & Verdict) */}
-      <div className="space-y-4 border-t border-[var(--border-hairline)] pt-10">
+      {/* 2. Client Connection Generator (clean underline tabs + asymmetric 2-col split) */}
+      <section className="space-y-8">
         <div>
-          <h2 className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-            Inspect tool evaluations
+          <h2 className="text-lg font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+            Client configuration
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            See example MCP request payloads and deterministic policy responses (local simulation).
+          <p className="mt-1.5 max-w-[60ch] text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+            Select a local client and adjust your paths to generate project-scoped setup commands or stdio JSON.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {SAMPLE_TOOLS.map((item) => {
-            const active = item.name === activeToolName;
-            return (
-              <button
-                key={item.name}
-                type="button"
-                onClick={() => setActiveToolName(item.name)}
-                className={`rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer ${
-                  active
-                    ? 'border-[var(--accent-solid)] bg-[var(--accent-solid)] text-[var(--accent-contrast)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {item.name}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
-          <span>
-            Rule scope: <span className="text-[var(--text-primary)]">{tool.permission}</span>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            Outcome: <span className="font-medium text-[var(--text-primary)]">{tool.outcome}</span>
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <CodeBlock code={tool.requestJson} language="json" filename="request.json" />
-          <CodeBlock code={tool.responseJson} language="json" filename="response.json" />
-        </div>
-      </div>
-
-      {/* 4. Agent-Readable Public Endpoints */}
-      <div className="space-y-4 border-t border-[var(--border-hairline)] pt-10">
-        <div className="flex items-center gap-2">
-          <FileJson className="h-4 w-4 text-[var(--text-primary)]" strokeWidth={1.5} />
-          <h2 className="text-lg font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-            Agent-readable metadata
-          </h2>
-        </div>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Plain, standards-based documentation files published alongside this site. No hidden instructions.
-        </p>
-
-        <div className="divide-y divide-[var(--border-hairline)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)]">
-          {METADATA_ENDPOINTS.map((ep) => {
-            const copied = copiedEndpoint === ep.path;
-            return (
-              <div
-                key={ep.path}
-                className="flex items-center justify-between gap-4 px-4 py-3 text-xs"
-              >
-                <div className="min-w-0">
-                  <a
-                    href={ep.path}
-                    className="font-mono font-medium text-[var(--text-primary)] hover:underline"
-                  >
-                    {ep.path}
-                  </a>
-                  <span className="ml-3 hidden text-[var(--text-secondary)] sm:inline">
-                    {ep.desc}
-                  </span>
-                </div>
+        {/* Unboxed underline client tabs with bare full-color original logos */}
+        <div className="overflow-x-auto border-b border-[var(--border-hairline)]">
+          <div className="flex min-w-max items-center gap-6" role="tablist" aria-label="MCP clients">
+            {MCP_CLIENTS.map((item) => {
+              const active = item.id === clientId;
+              return (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={() => handleCopyPath(ep.path)}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-interactive)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setClientId(item.id)}
+                  className={`relative inline-flex items-center gap-2 pb-3.5 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
                 >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      <span>Copy URL</span>
-                    </>
+                  <IntegrationLogo name={item.logoName} size="xs" />
+                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="mcp-client-underline"
+                      transition={{ type: 'spring', stiffness: 460, damping: 38 }}
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--text-primary)]"
+                    />
                   )}
                 </button>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
+
+        {/* Asymmetric 2-column generator (quiet left spec inputs + right output sheet) */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Left: Clean hairline form (no boxy toolbar) */}
+          <div className="space-y-6 lg:col-span-5">
+            <div>
+              <div className="text-xs text-[var(--text-secondary)]">
+                {client.tier} · {client.transport}
+              </div>
+              <p className="mt-2 text-[14px] leading-[1.6] text-[var(--text-primary)]">
+                {client.summary}
+              </p>
+            </div>
+
+            <div className="space-y-5 border-t border-[var(--border-hairline)] pt-5">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Step</span>
+                <div className="inline-flex items-center gap-4 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setMode('preview')}
+                    className={`border-b pb-0.5 font-medium transition-colors cursor-pointer ${
+                      mode === 'preview'
+                        ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    Preview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('apply')}
+                    className={`border-b pb-0.5 font-medium transition-colors cursor-pointer ${
+                      mode === 'apply'
+                        ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">System</span>
+                <div className="inline-flex items-center gap-4 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setOs('unix')}
+                    className={`border-b pb-0.5 font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      os === 'unix'
+                        ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    macOS / Linux
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOs('windows')}
+                    className={`border-b pb-0.5 font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      os === 'windows'
+                        ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    Windows
+                  </button>
+                </div>
+              </div>
+
+              <label className="block">
+                <span className="block text-xs font-medium text-[var(--text-secondary)]">
+                  Project path
+                </span>
+                <input
+                  type="text"
+                  value={projectPath}
+                  onChange={(e) => setProjectPath(e.target.value)}
+                  placeholder="."
+                  className="mt-1.5 w-full border-b border-[var(--border-hairline)] bg-transparent pb-2 font-mono text-[13px] text-[var(--text-primary)] transition-colors focus:border-[var(--text-primary)] focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="block text-xs font-medium text-[var(--text-secondary)]">
+                  SQLite ledger file
+                </span>
+                <input
+                  type="text"
+                  value={ledgerPath}
+                  onChange={(e) => setLedgerPath(e.target.value)}
+                  placeholder="./brapai.sqlite"
+                  className="mt-1.5 w-full border-b border-[var(--border-hairline)] bg-transparent pb-2 font-mono text-[13px] text-[var(--text-primary)] transition-colors focus:border-[var(--text-primary)] focus:outline-none"
+                />
+              </label>
+            </div>
+
+            <p className="text-xs leading-[1.6] text-[var(--text-secondary)]">
+              {mode === 'preview'
+                ? 'Dry-run mode writes nothing to disk. Switch to Apply when ready to confirm.'
+                : 'Explicitly writes project-scoped configuration only after you approve the command.'}
+            </p>
+          </div>
+
+          {/* Right: Live snippet + flush example output */}
+          <div className="space-y-0 lg:col-span-7">
+            <CodeBlock
+              code={activeCode}
+              language={client.language}
+              filename={client.filename}
+              className="rounded-b-none border-b-0 bg-[var(--bg-secondary)]"
+            />
+            <div className="rounded-b-2xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-4 py-4 sm:px-5">
+              <div className="mb-2 text-[11px] font-medium text-[var(--text-secondary)]">
+                Example output · {mode === 'preview' ? 'dry-run' : 'after confirmation'}
+              </div>
+              <div className="space-y-1 overflow-x-auto font-mono text-xs leading-[1.65] text-[var(--text-secondary)]">
+                {activeOutput.map((line) => (
+                  <div key={line} className="whitespace-pre">
+                    {line}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Tool Policy Trace (Single unified split viewer, no card clones) */}
+      <section className="space-y-6 border-t border-[var(--border-hairline)] pt-12">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+              Policy evaluation examples
+            </h2>
+            <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
+              Simulated MCP request payloads alongside their deterministic gateway verdict.
+            </p>
+          </div>
+          <span className="text-xs text-[var(--text-secondary)]">Local simulation</span>
+        </div>
+
+        {/* Underline scenario tabs */}
+        <div className="overflow-x-auto border-b border-[var(--border-hairline)]">
+          <div
+            className="flex min-w-max items-center gap-6"
+            role="tablist"
+            aria-label="Simulated tool calls"
+          >
+            {TRACE_SCENARIOS.map((item) => {
+              const active = item.name === scenarioName;
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setScenarioName(item.name)}
+                  className={`relative pb-3 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {item.name}
+                  {active && (
+                    <motion.span
+                      layoutId="mcp-trace-underline"
+                      transition={{ type: 'spring', stiffness: 460, damping: 38 }}
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--text-primary)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Unified split request / response sheet */}
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[var(--border-hairline)] px-4 py-3 text-xs sm:px-5">
+            <span className="text-[var(--text-secondary)]">
+              Scope: <span className="text-[var(--text-primary)]">{scenario.scope}</span>
+            </span>
+            <span className="text-[var(--text-secondary)]">
+              Verdict:{' '}
+              <span className="font-medium text-[var(--text-primary)]">{scenario.outcome}</span>
+              <span className="mx-1.5" aria-hidden="true">
+                ·
+              </span>
+              <span>{scenario.outcomeNote}</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-2.5 sm:px-5">
+                <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  request.json
+                </span>
+                <InlineCopyButton text={scenario.requestJson} label="request.json" />
+              </div>
+              <HighlightedJsonPane code={scenario.requestJson} />
+            </div>
+
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-2.5 sm:px-5">
+                <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  response.json
+                </span>
+                <InlineCopyButton text={scenario.responseJson} label="response.json" />
+              </div>
+              <HighlightedJsonPane code={scenario.responseJson} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Clean cross-link to the full public metadata explorer */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-8">
+        <div>
+          <div className="text-sm font-medium text-[var(--text-primary)]">
+            Looking for public machine-readable files?
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Browse live previews of /mcp.json, /install.json, /llms.txt, and sitemap files.
+          </p>
+        </div>
+        <Link
+          to="/docs?page=agent-readable"
+          className="group inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap"
+        >
+          <span>Open agent metadata</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+            strokeWidth={1.6}
+          />
+        </Link>
       </div>
     </div>
   );

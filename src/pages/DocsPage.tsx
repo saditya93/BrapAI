@@ -6,6 +6,7 @@ import { DOC_PAGES } from '../data/siteData';
 import { CodeBlock } from '../components/CodeBlock';
 import { McpDocsPanel } from '../components/McpDocsPanel';
 import { CliReferencePanel } from '../components/CliReferencePanel';
+import { MetadataExplorerPanel } from '../components/MetadataExplorerPanel';
 
 const SECTIONS: Array<'Getting started' | 'Core concepts' | 'Integrations' | 'Reference'> = [
   'Getting started',
@@ -76,7 +77,8 @@ export function DocsPage() {
 
   const isMcpDoc = activeDoc.id === 'mcp-clients';
   const isCliDoc = activeDoc.id === 'cli-reference';
-  const isWideDoc = isMcpDoc || isCliDoc;
+  const isMetadataDoc = activeDoc.id === 'agent-readable';
+  const isWideDoc = isMcpDoc || isCliDoc || isMetadataDoc;
 
   const selectDoc = (id: string) => {
     setActiveId(id);
@@ -198,6 +200,10 @@ export function DocsPage() {
           ) : isCliDoc ? (
             <div className="mt-8">
               <CliReferencePanel />
+            </div>
+          ) : isMetadataDoc ? (
+            <div className="mt-8">
+              <MetadataExplorerPanel />
             </div>
           ) : (
             activeDoc.code && (

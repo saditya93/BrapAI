@@ -76,6 +76,28 @@ export function Footer() {
           <span>Local simulation in browser · Never accesses user files</span>
         </div>
       </div>
+
+      {/* Oversized Footer Company Wordmark */}
+      <div className="overflow-hidden pt-4">
+        <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+          <Link
+            to="/"
+            aria-label="BrapAI home"
+            className="flex items-center justify-center gap-[0.18em] leading-none text-[clamp(3.4rem,16vw,13.5rem)] select-none transition-opacity duration-200 hover:opacity-90"
+          >
+            <img
+              src="/assets/aistudio/brapai-logo-v2-hd.png"
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="h-[0.72em] w-auto shrink-0 object-contain invert dark:invert-0"
+            />
+            <span className="font-brand whitespace-nowrap bg-gradient-to-b from-[var(--text-primary)] via-[var(--text-primary)] to-[var(--text-secondary)]/30 bg-clip-text text-transparent pb-[0.04em] tracking-[0.02em]">
+              BrapAI
+            </span>
+          </Link>
+        </div>
+      </div>
     </footer>
   );
 }

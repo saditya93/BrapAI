@@ -16,17 +16,17 @@ interface IntegrationLogoProps {
   className?: string;
 }
 
-const SIZE_MAP = {
-  xs: { box: 'h-6 w-6 rounded-md', icon: 'h-3.5 w-3.5' },
-  sm: { box: 'h-8 w-8 rounded-lg', icon: 'h-[18px] w-[18px]' },
-  md: { box: 'h-10 w-10 rounded-xl', icon: 'h-[22px] w-[22px]' },
-  lg: { box: 'h-11 w-11 rounded-xl', icon: 'h-6 w-6' },
+const ICON_SIZE_MAP = {
+  xs: 'h-4 w-4',
+  sm: 'h-5 w-5',
+  md: 'h-6 w-6',
+  lg: 'h-8 w-8',
 } as const;
 
 /**
- * Renders the original full-color brand mark for each supported client or
- * Python framework. Each mark sits inside a clean high-contrast icon tile
- * so dark, light, and multi-color logos stay legible on both light and dark UI.
+ * Renders the original full-color brand mark directly on the page background
+ * with no surrounding box or tile. Dark-ink marks adapt cleanly via currentColor
+ * so every logo stays crisp and recognizable in both light and dark themes.
  */
 export function IntegrationLogo({
   name,
@@ -34,51 +34,43 @@ export function IntegrationLogo({
   className = '',
 }: IntegrationLogoProps) {
   const uid = useId().replace(/:/g, '');
-  const { box, icon } = SIZE_MAP[size];
-
-  // Default tile is crisp white (like native app icon tiles) so authentic
-  // brand colors—including Cursor black and Google multi-color—remain sharp
-  // in both dark and light modes.
-  let tileClass =
-    'bg-white ring-1 ring-black/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.06)]';
-  let glyph: React.ReactNode;
+  const icon = `${ICON_SIZE_MAP[size]} shrink-0 ${className}`;
 
   switch (name) {
     case 'Claude Code':
-      tileClass =
-        'bg-[#FAF6F0] ring-1 ring-[#D97757]/20 shadow-[0_1px_2px_rgba(0,0,0,0.05)]';
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" fill="#D97757" aria-hidden="true" className={icon}>
           <path d={siClaudecode.path} />
         </svg>
       );
-      break;
 
     case 'Cursor':
-      glyph = (
-        <svg viewBox="0 0 24 24" fill="#000000" aria-hidden="true" className={icon}>
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={`${icon} text-[#111111] dark:text-white`}
+        >
           <path d={siCursor.path} />
         </svg>
       );
-      break;
 
     case 'GitHub Copilot':
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>
             <linearGradient id={`copilot-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#1F2328" />
-              <stop offset="55%" stopColor="#4B3B96" />
-              <stop offset="100%" stopColor="#0969DA" />
+              <stop offset="0%" stopColor="#8957E5" />
+              <stop offset="100%" stopColor="#2F81F7" />
             </linearGradient>
           </defs>
           <path fill={`url(#copilot-${uid})`} d={siGithubcopilot.path} />
         </svg>
       );
-      break;
 
     case 'Gemini CLI':
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>
             <linearGradient id={`gemini-${uid}`} x1="0%" y1="100%" x2="100%" y2="0%">
@@ -91,11 +83,9 @@ export function IntegrationLogo({
           <path fill={`url(#gemini-${uid})`} d={siGooglegemini.path} />
         </svg>
       );
-      break;
 
     case 'Google ADK':
-      // Official 4-color Google G mark
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <path
             fill="#4285F4"
@@ -115,11 +105,9 @@ export function IntegrationLogo({
           />
         </svg>
       );
-      break;
 
     case 'Antigravity':
-      // Official Google Antigravity multi-color blended arch mark
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>
             <linearGradient id={`ag-main-${uid}`} x1="15%" y1="100%" x2="85%" y2="0%">
@@ -143,143 +131,126 @@ export function IntegrationLogo({
           />
         </svg>
       );
-      break;
 
     case 'Kiro':
-      // Official AWS Kiro violet tile with crisp white rounded ghost mark
-      tileClass =
-        'bg-[#8845F4] ring-1 ring-[#6D28D9]/30 shadow-[0_1px_2px_rgba(109,40,217,0.22)]';
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <path
-            fill="#FFFFFF"
-            d="M12 2.8c-4.35 0-7.45 3.1-7.45 7.35v8.2c0 1.22 1.38 1.94 2.4 1.24l2.12-1.46a1.15 1.15 0 0 1 1.31.01l.98.68c.38.27.9.27 1.28 0l.98-.68a1.15 1.15 0 0 1 1.31-.01l2.12 1.46c1.02.7 2.4-.02 2.4-1.24v-8.2c0-4.25-3.1-7.35-7.45-7.35z"
+            fill="#8845F4"
+            d="M12 2.4c-4.55 0-7.75 3.2-7.75 7.65v8.5c0 1.25 1.42 2 2.48 1.28l2.2-1.52a1.15 1.15 0 0 1 1.32.01l1 .7c.4.28.92.28 1.32 0l1-.7a1.15 1.15 0 0 1 1.32-.01l2.2 1.52c1.06.72 2.48-.03 2.48-1.28v-8.5c0-4.45-3.2-7.65-7.75-7.65z"
           />
-          <ellipse cx="9.6" cy="10.2" rx="1.15" ry="1.85" fill="#1E1338" />
-          <ellipse cx="14.4" cy="10.2" rx="1.15" ry="1.85" fill="#1E1338" />
+          <ellipse cx="9.5" cy="10.2" rx="1.2" ry="1.9" fill="var(--bg-primary)" />
+          <ellipse cx="14.5" cy="10.2" rx="1.2" ry="1.9" fill="var(--bg-primary)" />
         </svg>
       );
-      break;
 
     case 'Codex':
-      // OpenAI Codex — dark crisp slate/charcoal tile with white OpenAI mark
-      tileClass =
-        'bg-[#0F172A] ring-1 ring-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.12)]';
-      glyph = (
-        <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true" className={icon}>
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={`${icon} text-[#111111] dark:text-white`}
+        >
           <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z" />
         </svg>
       );
-      break;
 
     case 'OpenAI Agents SDK':
-      // OpenAI signature emerald badge with white mark
-      tileClass =
-        'bg-[#10A37F] ring-1 ring-[#0E8E6E]/30 shadow-[0_1px_2px_rgba(16,163,127,0.25)]';
-      glyph = (
-        <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true" className={icon}>
+      return (
+        <svg viewBox="0 0 24 24" fill="#10A37F" aria-hidden="true" className={icon}>
           <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z" />
         </svg>
       );
-      break;
 
     case 'LangChain':
-      // Official LangChain deep pine surface with sky-blue mark
-      tileClass =
-        'bg-[#1C3C3C] ring-1 ring-[#142C2C] shadow-[0_1px_2px_rgba(0,0,0,0.16)]';
-      glyph = (
-        <svg viewBox="0 0 24 24" fill="#7FC8FF" aria-hidden="true" className={icon}>
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={`${icon} text-[#1C3C3C] dark:text-[#7FC8FF]`}
+        >
           <path d={siLangchain.path} />
         </svg>
       );
-      break;
 
     case 'LangGraph':
-      // Official LangGraph deep slate-teal surface with sky-blue node mark
-      tileClass =
-        'bg-[#0D2B38] ring-1 ring-[#091F29] shadow-[0_1px_2px_rgba(0,0,0,0.16)]';
-      glyph = (
-        <svg viewBox="0 0 24 24" fill="#7FC8FF" aria-hidden="true" className={icon}>
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={`${icon} text-[#0D4A5E] dark:text-[#7FC8FF]`}
+        >
           <path d={siLanggraph.path} />
         </svg>
       );
-      break;
 
     case 'CrewAI':
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" fill="#FF5A50" aria-hidden="true" className={icon}>
           <path d={siCrewai.path} />
         </svg>
       );
-      break;
 
     case 'Microsoft Agent Framework':
-      // Official 4-color Microsoft panes
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
-          <rect x="2.5" y="2.5" width="9" height="9" fill="#F25022" />
-          <rect x="12.5" y="2.5" width="9" height="9" fill="#7FBA00" />
-          <rect x="2.5" y="12.5" width="9" height="9" fill="#00A4EF" />
-          <rect x="12.5" y="12.5" width="9" height="9" fill="#FFB900" />
+          <rect x="2" y="2" width="9.4" height="9.4" fill="#F25022" />
+          <rect x="12.6" y="2" width="9.4" height="9.4" fill="#7FBA00" />
+          <rect x="2" y="12.6" width="9.4" height="9.4" fill="#00A4EF" />
+          <rect x="12.6" y="12.6" width="9.4" height="9.4" fill="#FFB900" />
         </svg>
       );
-      break;
 
     case 'Semantic Kernel':
-      // Microsoft Semantic Kernel purple-blue crystalline kernel mark
-      tileClass =
-        'bg-[#F5F2FB] ring-1 ring-[#5C2D91]/18 shadow-[0_1px_2px_rgba(92,45,145,0.08)]';
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>
             <linearGradient id={`sk-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8661C5" />
-              <stop offset="55%" stopColor="#5C2D91" />
+              <stop offset="0%" stopColor="#9B72F2" />
+              <stop offset="55%" stopColor="#6D28D9" />
               <stop offset="100%" stopColor="#0078D4" />
             </linearGradient>
           </defs>
           <path
             fill={`url(#sk-${uid})`}
-            d="M12 2.2 20.5 7v10L12 21.8 3.5 17V7L12 2.2z"
+            d="M12 1.8 20.8 6.9v10.2L12 22.2 3.2 17.1V6.9L12 1.8z"
           />
           <path
-            fill="#FFFFFF"
-            fillOpacity="0.92"
+            fill="var(--bg-primary)"
             d="M12 6.2 16.8 9v6L12 17.8 7.2 15V9L12 6.2zm0 2.5L9.5 10.1v3.8L12 15.3l2.5-1.4v-3.8L12 8.7z"
           />
         </svg>
       );
-      break;
 
     case 'AutoGen':
-      // Microsoft AutoGen blue-to-indigo dual-agent mark
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>
             <linearGradient id={`autogen-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#0078D4" />
               <stop offset="55%" stopColor="#3B82F6" />
-              <stop offset="100%" stopColor="#6264A7" />
+              <stop offset="100%" stopColor="#7C7CE0" />
             </linearGradient>
           </defs>
           <path
             fill="none"
             stroke={`url(#autogen-${uid})`}
-            strokeWidth="2.1"
+            strokeWidth="2.2"
             strokeLinecap="round"
-            d="M9.6 12h4.8M12 5.4v2.8M12 15.8v2.8"
+            d="M9.6 12h4.8M12 5.2v2.8M12 16v2.8"
           />
-          <circle cx="6.2" cy="12" r="3.6" fill="#0078D4" />
-          <circle cx="17.8" cy="12" r="3.6" fill="#6264A7" />
-          <circle cx="6.2" cy="12" r="1.2" fill="#FFFFFF" />
-          <circle cx="17.8" cy="12" r="1.2" fill="#FFFFFF" />
+          <circle cx="6.2" cy="12" r="3.8" fill="#0078D4" />
+          <circle cx="17.8" cy="12" r="3.8" fill="#7C7CE0" />
+          <circle cx="6.2" cy="12" r="1.25" fill="var(--bg-primary)" />
+          <circle cx="17.8" cy="12" r="1.25" fill="var(--bg-primary)" />
         </svg>
       );
-      break;
 
     case 'LlamaIndex':
-      // Official LlamaIndex 4-color gradient order: Orange -> Pink -> Purple -> Blue
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>
             <linearGradient id={`llama-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -289,25 +260,22 @@ export function IntegrationLogo({
               <stop offset="100%" stopColor="#63DFFA" />
             </linearGradient>
           </defs>
-          <rect x="3" y="3" width="18" height="4.2" rx="2.1" fill={`url(#llama-${uid})`} />
-          <rect x="3" y="9.9" width="13.5" height="4.2" rx="2.1" fill={`url(#llama-${uid})`} />
-          <rect x="3" y="16.8" width="9" height="4.2" rx="2.1" fill="#FEA13C" />
-          <circle cx="17.8" cy="18.9" r="2.6" fill="#63DFFA" />
+          <rect x="2.5" y="2.8" width="19" height="4.4" rx="2.2" fill={`url(#llama-${uid})`} />
+          <rect x="2.5" y="9.8" width="14" height="4.4" rx="2.2" fill={`url(#llama-${uid})`} />
+          <rect x="2.5" y="16.8" width="9.5" height="4.4" rx="2.2" fill="#FEA13C" />
+          <circle cx="18.2" cy="19" r="2.7" fill="#63DFFA" />
         </svg>
       );
-      break;
 
     case 'Pydantic AI':
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" fill="#E92063" aria-hidden="true" className={icon}>
           <path d={siPydantic.path} />
         </svg>
       );
-      break;
 
     default:
-      // Official two-color Python snake mark
-      glyph = (
+      return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <path
             fill="#3776AB"
@@ -319,14 +287,5 @@ export function IntegrationLogo({
           />
         </svg>
       );
-      break;
   }
-
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center ${tileClass} ${box} ${className}`}
-    >
-      {glyph}
-    </span>
-  );
 }

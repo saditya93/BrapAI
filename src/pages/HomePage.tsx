@@ -14,6 +14,7 @@ import { HistoryTimelineSection } from '../components/HistoryTimelineSection';
 import { RecoverySection } from '../components/RecoverySection';
 import { IntegrationsPreviewSection } from '../components/IntegrationsPreviewSection';
 import { InstallTabsSection } from '../components/InstallTabsSection';
+import { SupportedLogoMarquee } from '../components/SupportedLogoMarquee';
 
 const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
 const INTRO_SEEN_KEY = 'brapai-intro-seen';
@@ -280,6 +281,16 @@ export function HomePage() {
             className="mt-12 text-xs text-[var(--text-secondary)]"
           >
             Open source · Apache 2.0
+          </motion.div>
+
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.55, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full flex justify-center"
+          >
+            <SupportedLogoMarquee />
           </motion.div>
         </div>
       </section>
