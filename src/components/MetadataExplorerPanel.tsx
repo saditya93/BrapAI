@@ -214,6 +214,8 @@ function FormattedPreview({ file, raw }: { file: MetadataFileSpec; raw: string }
     const data = JSON.parse(raw) as Record<string, any>;
 
     if (file.id === 'install') {
+      const cloneUnix: string[] = data.installation?.clone_and_venv?.unix ?? [];
+      const cloneWin: string[] = data.installation?.clone_and_venv?.windows_powershell ?? [];
       const mcpCommands: string[] = data.installation?.mcp_source_checkout?.commands ?? [];
       const pyCommands: string[] = data.installation?.python_source_checkout?.commands ?? [];
       const applyCmd: string = data.installation?.apply_host_setup?.command ?? '';
@@ -239,6 +241,24 @@ function FormattedPreview({ file, raw }: { file: MetadataFileSpec; raw: string }
               },
             ]}
           />
+
+          {cloneUnix.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="text-xs font-medium text-[var(--text-secondary)]">
+                Clone &amp; virtual environment (macOS / Linux)
+              </div>
+              <CodeBlock code={cloneUnix.join('\n')} language="bash" filename="clone-unix.sh" />
+            </div>
+          )}
+
+          {cloneWin.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="text-xs font-medium text-[var(--text-secondary)]">
+                Clone &amp; virtual environment (Windows PowerShell)
+              </div>
+              <CodeBlock code={cloneWin.join('\n')} language="bash" filename="clone-win.ps1" />
+            </div>
+          )}
 
           <div className="space-y-2.5">
             <div className="text-xs font-medium text-[var(--text-secondary)]">

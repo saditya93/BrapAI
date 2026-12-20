@@ -1,7 +1,7 @@
 # BrapAI — Full Public Reference (v0.2.1 Developer Preview)
 
 Package name: brapai
-Version: 0.2.1 (unreleased developer preview)
+Version: 0.2.1-dev (unreleased developer preview)
 License: Apache 2.0
 Repository: https://github.com/BrapAi/brapai
 Python requirement: >=3.10
@@ -18,9 +18,15 @@ BrapAI is an open-source Python runtime and local MCP gateway for AI tools. It a
 
 ## Installation (Source Checkout)
 
-Because v0.2.1 is an unreleased developer preview, install from a local source checkout:
+Because v0.2.1 is an unreleased developer preview, install directly from the GitHub source checkout inside an isolated virtual environment (recommended on modern Linux/macOS to avoid PEP 668 externally-managed-environment errors).
+
+### macOS / Linux
 
 ```bash
+git clone https://github.com/BrapAi/brapai.git
+cd brapai
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[mcp]"
 brapai check
 brapai check --redact-paths
@@ -28,7 +34,30 @@ brapai check --report diagnostics.json
 brapai demo --no-color
 ```
 
-To preview project-scoped host setup without modifying any files:
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/BrapAi/brapai.git
+cd brapai
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[mcp]"
+brapai check
+brapai demo --no-color
+```
+
+### Core Python Runtime Only (without MCP extras)
+
+Run inside the activated `.venv`:
+
+```bash
+python -m pip install -e .
+brapai demo --no-color
+```
+
+### Project-Scoped Host Setup
+
+Preview project-scoped host setup without modifying any files:
 
 ```bash
 brapai setup --host codex --project .

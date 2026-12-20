@@ -4,6 +4,22 @@
 
 BrapAI helps developers check tool actions, review approval decisions, keep a local execution history, and inspect recovery options for interrupted work. It runs locally on Python >=3.10 and integrates through Python SDK decorators or a local Model Context Protocol (MCP) gateway.
 
+## Quick Install (Source Checkout)
+
+v0.2.1 is an unreleased developer preview. Clone the repository and install inside a Python >=3.10 virtual environment:
+
+```bash
+git clone https://github.com/BrapAi/brapai.git
+cd brapai
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[mcp]"
+brapai check
+brapai setup --host codex --project .
+```
+
+Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. See `/install.json` for Windows PowerShell commands.
+
 ## Scope & Accurate Boundaries
 
 - Status: v0.2.1 developer preview (source checkout installation).

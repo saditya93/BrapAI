@@ -4,8 +4,27 @@
   "status": "developer_preview",
   "transport": "stdio",
   "license": "Apache-2.0",
+  "repository": "https://github.com/BrapAi/brapai",
   "requires_python": ">=3.10",
   "install_extra": ".[mcp]",
+  "install_commands": {
+    "unix": [
+      "git clone https://github.com/BrapAi/brapai.git",
+      "cd brapai",
+      "python3 -m venv .venv",
+      "source .venv/bin/activate",
+      "python -m pip install -e \".[mcp]\"",
+      "brapai check"
+    ],
+    "windows_powershell": [
+      "git clone https://github.com/BrapAi/brapai.git",
+      "cd brapai",
+      "py -3 -m venv .venv",
+      ".\\.venv\\Scripts\\Activate.ps1",
+      "python -m pip install -e \".[mcp]\"",
+      "brapai check"
+    ]
+  },
   "permissions": {
     "local_filesystem": "Project-scoped configuration only when explicitly authorized via --apply.",
     "local_storage": "Writes execution history to a local SQLite database file configured by the developer.",
@@ -19,6 +38,14 @@
         "brapai": {
           "command": "brapai",
           "args": ["mcp", "serve", "--ledger", "./brapai.sqlite"]
+        }
+      }
+    },
+    "windows_project_preview": {
+      "mcpServers": {
+        "brapai": {
+          "command": "brapai.exe",
+          "args": ["mcp", "serve", "--ledger", ".\\brapai.sqlite"]
         }
       }
     }

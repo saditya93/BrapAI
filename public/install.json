@@ -4,11 +4,31 @@
   "release_status": "developer_preview_unreleased",
   "license": "Apache-2.0",
   "repository": "https://github.com/BrapAi/brapai",
+  "git_clone_url": "https://github.com/BrapAi/brapai.git",
   "python_requires": ">=3.10",
   "dependency_groups": ["dev", "mcp", "models"],
+  "notes": [
+    "v0.2.1 is an unreleased developer preview; install from the source repository rather than assuming a published package index release.",
+    "Use a Python virtual environment (.venv) to avoid PEP 668 externally-managed-environment errors on modern Linux and macOS systems."
+  ],
   "installation": {
+    "clone_and_venv": {
+      "description": "Clone the repository and create an isolated Python >=3.10 virtual environment.",
+      "unix": [
+        "git clone https://github.com/BrapAi/brapai.git",
+        "cd brapai",
+        "python3 -m venv .venv",
+        "source .venv/bin/activate"
+      ],
+      "windows_powershell": [
+        "git clone https://github.com/BrapAi/brapai.git",
+        "cd brapai",
+        "py -3 -m venv .venv",
+        ".\\.venv\\Scripts\\Activate.ps1"
+      ]
+    },
     "mcp_source_checkout": {
-      "description": "Install from local source checkout with MCP gateway extras.",
+      "description": "Install from the cloned source checkout with optional MCP gateway extras (run inside the activated .venv).",
       "commands": [
         "python -m pip install -e \".[mcp]\"",
         "brapai check",
@@ -18,14 +38,14 @@
       ]
     },
     "python_source_checkout": {
-      "description": "Install core Python runtime from local source checkout.",
+      "description": "Install the core Python runtime from the cloned source checkout (run inside the activated .venv).",
       "commands": [
         "python -m pip install -e .",
         "brapai demo --no-color"
       ]
     },
     "apply_host_setup": {
-      "description": "Requires explicit user confirmation after reviewing dry-run output.",
+      "description": "Requires explicit user confirmation after reviewing dry-run output from brapai setup.",
       "requires_explicit_consent": true,
       "command": "brapai setup --host codex --project . --apply"
     }
