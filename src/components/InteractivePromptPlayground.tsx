@@ -220,7 +220,7 @@ export function InteractivePromptPlayground({
             className="mb-5 space-y-5 text-left"
           >
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5 text-xs text-[var(--text-secondary)]">
-              <span>Local simulation · Session history ({messages.length})</span>
+              <span>Browser simulation · Deterministic fixtures ({messages.length})</span>
               <button
                 type="button"
                 onClick={handleReset}
@@ -319,9 +319,43 @@ export function InteractivePromptPlayground({
 
                           {/* Optional description (prevented example) */}
                           {msg.phase === 'done' && example.description && (
-                            <p className="max-w-[46ch] text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+                            <p className="max-w-[52ch] text-[14px] leading-[1.6] text-[var(--text-secondary)]">
                               {example.description}
                             </p>
+                          )}
+
+                          {/* 3-stage visual flow: What happened -> What BrapAI checked -> Final outcome */}
+                          {msg.phase === 'done' && (
+                            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--border-hairline)] sm:grid-cols-3">
+                              <div className="bg-[var(--bg-primary)] p-3.5">
+                                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                                  01 · What happened
+                                </div>
+                                <p className="mt-1.5 text-[12px] leading-[1.55] text-[var(--text-primary)]">
+                                  {example.whatHappened}
+                                </p>
+                              </div>
+                              <div className="bg-[var(--bg-primary)] p-3.5">
+                                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                                  02 · What BrapAI checked
+                                </div>
+                                <p className="mt-1.5 text-[12px] leading-[1.55] text-[var(--text-primary)]">
+                                  {example.whatChecked}
+                                </p>
+                              </div>
+                              <div className="bg-[var(--bg-primary)] p-3.5">
+                                <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                                  03 · Final outcome
+                                </div>
+                                <p className="mt-1.5 text-[12px] leading-[1.55] text-[var(--text-primary)]">
+                                  {example.id === 'invoice' && msg.approvalState === 'approved'
+                                    ? 'Draft approved inside this browser simulation; recorded locally without sending.'
+                                    : example.id === 'invoice' && msg.approvalState === 'denied'
+                                      ? 'Draft denied inside this browser simulation; no draft or external call occurred.'
+                                      : example.finalOutcome}
+                                </p>
+                              </div>
+                            </div>
                           )}
 
                           {/* Key-value result table */}
@@ -552,7 +586,7 @@ export function InteractivePromptPlayground({
               </AnimatePresence>
             </div>
 
-            <span className="text-xs text-[var(--text-secondary)]">Local simulation</span>
+            <span className="text-xs text-[var(--text-secondary)]">Browser simulation</span>
           </div>
 
           <button

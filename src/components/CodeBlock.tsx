@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { codeToHtml } from 'shiki';
 import { useTheme } from '../context/ThemeContext';
+import { highlightCode, type HighlightLanguage } from '../utils/highlight';
 
 interface CodeBlockProps {
   code: string;
-  language: 'python' | 'bash' | 'json' | 'markdown' | 'xml' | 'text';
+  language: HighlightLanguage;
   filename?: string;
   className?: string;
 }
@@ -17,21 +17,8 @@ export function CodeBlock({ code, language, filename, className = '' }: CodeBloc
 
   useEffect(() => {
     let active = true;
-    const shikiTheme = theme === 'dark' ? 'github-dark' : 'github-light';
 
-    codeToHtml(code, {
-      lang: language,
-      theme: shikiTheme,
-      colorReplacements:
-        theme === 'dark'
-          ? {
-              '#24292e': 'transparent',
-            }
-          : {
-              '#fff': 'transparent',
-              '#ffffff': 'transparent',
-            },
-    })
+    highlightCode(code, language, theme)
       .then((out) => {
         if (active) setHtml(out);
       })

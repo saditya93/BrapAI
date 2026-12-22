@@ -8,7 +8,7 @@ const FEATURED_HOSTS = CLIENT_INTEGRATIONS.filter((i) => i.group === 'AI tools &
 const FRAMEWORK_STACK = ['LangChain', 'LangGraph', 'CrewAI', 'Pydantic AI', 'Python'];
 
 const TIER_DOT: Record<VerificationTier, string> = {
-  'Tested tool execution': 'bg-emerald-500',
+  'Direct tool execution testing': 'bg-emerald-500',
   'Connection testing': 'bg-sky-500',
   'Configuration support': 'bg-amber-500',
   'Under evaluation': 'bg-zinc-400',
@@ -92,7 +92,7 @@ export function IntegrationsPreviewSection() {
                 <ArrowUpRight className="h-4 w-4 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
               <div className="mt-1 text-xs text-[var(--text-secondary)]">
-                Tested tool execution via Python SDK
+                Direct tool execution testing via Python SDK
               </div>
             </div>
           </Link>

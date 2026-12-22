@@ -11,9 +11,9 @@ import { IntegrationLogo } from '../components/IntegrationLogo';
 
 const FILTERS: Array<'All' | VerificationTier> = [
   'All',
-  'Connection testing',
   'Configuration support',
-  'Tested tool execution',
+  'Connection testing',
+  'Direct tool execution testing',
   'Under evaluation',
 ];
 
@@ -21,9 +21,9 @@ const TIER_META: Record<
   VerificationTier,
   { dot: string; shortLabel: string; description: string }
 > = {
-  'Tested tool execution': {
+  'Direct tool execution testing': {
     dot: 'bg-emerald-500',
-    shortLabel: 'Tested tool execution',
+    shortLabel: 'Direct tool execution testing',
     description:
       'Verified direct Python SDK tool wrapping inside the local test harness.',
   },
@@ -364,9 +364,9 @@ export function IntegrationsPage() {
         <div className="mt-5 grid grid-cols-1 gap-6 text-[13px] leading-[1.6] text-[var(--text-secondary)] sm:grid-cols-2 lg:grid-cols-4">
           {(
             [
-              'Tested tool execution',
-              'Connection testing',
               'Configuration support',
+              'Connection testing',
+              'Direct tool execution testing',
               'Under evaluation',
             ] as VerificationTier[]
           ).map((tierName) => {

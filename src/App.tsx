@@ -1,20 +1,32 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { DocsPage } from './pages/DocsPage';
-import { IntegrationsPage } from './pages/IntegrationsPage';
-import { PlaygroundPage } from './pages/PlaygroundPage';
-import { ChangelogPage } from './pages/ChangelogPage';
-import { SecurityPage } from './pages/SecurityPage';
+
+const DocsPage = lazy(() =>
+  import('./pages/DocsPage').then((mod) => ({ default: mod.DocsPage }))
+);
+const IntegrationsPage = lazy(() =>
+  import('./pages/IntegrationsPage').then((mod) => ({ default: mod.IntegrationsPage }))
+);
+const PlaygroundPage = lazy(() =>
+  import('./pages/PlaygroundPage').then((mod) => ({ default: mod.PlaygroundPage }))
+);
+const ChangelogPage = lazy(() =>
+  import('./pages/ChangelogPage').then((mod) => ({ default: mod.ChangelogPage }))
+);
+const SecurityPage = lazy(() =>
+  import('./pages/SecurityPage').then((mod) => ({ default: mod.SecurityPage }))
+);
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'BrapAI — Open-source Python runtime and local MCP gateway',
     description:
-      'Give your AI tools a safer way to act. Check actions, review decisions, and recover interrupted work locally with BrapAI v0.2.1.',
+      'Give your AI tools a safer way to act. Check tool calls, review execution history, and recover interrupted workflows locally.',
   },
   '/docs': {
     title: 'Documentation — BrapAI v0.2.1',
@@ -27,9 +39,9 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
       'Supported AI coding tools and Python agent frameworks with clear verification tiers.',
   },
   '/playground': {
-    title: 'Playground — BrapAI Local Simulation',
+    title: 'Playground — BrapAI Browser Simulation',
     description:
-      'Try deterministic BrapAI examples for project inspection, action review, recovery, and blocked policy decisions.',
+      'Try deterministic browser simulations for project inspection, invoice review, recovery, and blocked policy decisions.',
   },
   '/changelog': {
     title: 'Changelog — BrapAI Release History',
@@ -60,34 +72,50 @@ function ScrollAndMetaManager() {
   return null;
 }
 
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[45vh] items-center justify-center bg-[var(--bg-primary)] px-5 text-xs text-[var(--text-secondary)]"
+    >
+      Loading…
+    </div>
+  );
+}
+
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <ScrollAndMetaManager />
-        <div className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-200">
-          <Header />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/docs" element={<DocsPage />} />
-              <Route path="/integrations" element={<IntegrationsPage />} />
-              <Route path="/playground" element={<PlaygroundPage />} />
-              <Route path="/changelog" element={<ChangelogPage />} />
-              <Route path="/security" element={<SecurityPage />} />
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <BrowserRouter>
+          <ScrollAndMetaManager />
+          <div className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-200">
+            <Header />
+            <main className="flex-1">
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/docs" element={<DocsPage />} />
+                  <Route path="/integrations" element={<IntegrationsPage />} />
+                  <Route path="/playground" element={<PlaygroundPage />} />
+                  <Route path="/changelog" element={<ChangelogPage />} />
+                  <Route path="/security" element={<SecurityPage />} />
 
-              {/* Clean redirects for legacy routes */}
-              <Route path="/product" element={<Navigate to="/" replace />} />
-              <Route path="/architecture" element={<Navigate to="/docs" replace />} />
-              <Route path="/developers" element={<Navigate to="/docs" replace />} />
-              <Route path="/benchmarks" element={<Navigate to="/security" replace />} />
-              <Route path="/about" element={<Navigate to="/security" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
-      </BrowserRouter>
-    </ThemeProvider>
+                  {/* Clean redirects for legacy routes */}
+                  <Route path="/product" element={<Navigate to="/" replace />} />
+                  <Route path="/architecture" element={<Navigate to="/docs" replace />} />
+                  <Route path="/developers" element={<Navigate to="/docs" replace />} />
+                  <Route path="/benchmarks" element={<Navigate to="/security" replace />} />
+                  <Route path="/about" element={<Navigate to="/security" replace />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </main>
+            <Footer />
+          </div>
+        </BrowserRouter>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

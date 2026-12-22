@@ -15,6 +15,8 @@ import { RecoverySection } from '../components/RecoverySection';
 import { IntegrationsPreviewSection } from '../components/IntegrationsPreviewSection';
 import { InstallTabsSection } from '../components/InstallTabsSection';
 import { SupportedLogoMarquee } from '../components/SupportedLogoMarquee';
+import { ValidationSection } from '../components/ValidationSection';
+import { WaitlistSection } from '../components/WaitlistSection';
 
 const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
 const INTRO_SEEN_KEY = 'brapai-intro-seen';
@@ -232,7 +234,7 @@ export function HomePage() {
             transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="mt-6 max-w-[50ch] text-[16px] leading-[1.6] text-[var(--text-secondary)] sm:text-[19px]"
           >
-            Check actions, review decisions and recover interrupted work locally.
+            Check tool calls, review execution history and recover interrupted workflows locally.
           </motion.p>
 
           <motion.div
@@ -268,7 +270,7 @@ export function HomePage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
             >
-              <span>View GitHub</span>
+              <span>Explore GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </a>
           </motion.div>
@@ -306,6 +308,12 @@ export function HomePage() {
 
       {/* Section D — Start locally */}
       <InstallTabsSection />
+
+      {/* Section E — Verified Windows development results */}
+      <ValidationSection />
+
+      {/* Section F — Discreet Pro Early Access Waitlist */}
+      <WaitlistSection />
 
       {/* Closing Section */}
       <section className="border-t border-[var(--border-hairline)]">

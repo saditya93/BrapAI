@@ -14,6 +14,8 @@ export function Footer() {
               <img
                 src="/assets/aistudio/brapai-logo-v2-hd.png"
                 alt="BrapAI logo"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-4 w-auto object-contain invert dark:invert-0 select-none"
               />
@@ -89,6 +91,8 @@ export function Footer() {
               src="/assets/aistudio/brapai-logo-v2-hd.png"
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="h-[0.72em] w-auto shrink-0 object-contain invert dark:invert-0"
             />

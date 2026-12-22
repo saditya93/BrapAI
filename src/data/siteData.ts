@@ -15,6 +15,9 @@ export interface SimulationExample {
   rows: SimulationRow[];
   outcomeText?: string;
   outcomeType: 'completed' | 'approval' | 'resuming' | 'prevented';
+  whatHappened: string;
+  whatChecked: string;
+  finalOutcome: string;
   decisionDetails: {
     label: string;
     value: string;
@@ -28,17 +31,20 @@ export interface SimulationExample {
 export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
   inspect: {
     id: 'inspect',
-    chipLabel: 'Inspect a project',
+    chipLabel: 'Inspect a Python project',
     prompt: 'Check the Python requirements of my project.',
-    statusLabel: 'Simulated inspection',
+    statusLabel: 'Browser simulation · Read-only inspection',
     heading: 'Project inspected',
     rows: [
       { label: 'Package', value: 'brapai' },
       { label: 'Python requirement', value: '>=3.10' },
       { label: 'Dependency groups', value: 'dev, mcp, models' },
     ],
-    outcomeText: 'Inspection completed',
+    outcomeText: 'Inspection completed without side effects',
     outcomeType: 'completed',
+    whatHappened: 'A request asked to read the Python version and dependency metadata of a sample project.',
+    whatChecked: 'Verified the tool uses read-only workspace scope with no write or network permissions.',
+    finalOutcome: 'Allowed automatically and logged to local session history (fixture data only).',
     activitySteps: [
       'Request received',
       'Read-only permission checked',
@@ -49,7 +55,7 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
       { label: 'Tool', value: 'inspect_project_manifest' },
       { label: 'Access scope', value: 'Read-only workspace metadata' },
       { label: 'Policy result', value: 'Allowed without confirmation' },
-      { label: 'Data source', value: 'Local simulation fixture (no files accessed)' },
+      { label: 'Data source', value: 'Browser simulation fixture (no files accessed)' },
     ],
     followUps: ['invoice', 'resume', 'policy'],
   },
@@ -57,7 +63,7 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
     id: 'invoice',
     chipLabel: 'Review an invoice',
     prompt: 'Read the invoice and prepare a draft.',
-    statusLabel: 'Approval required',
+    statusLabel: 'Browser simulation · Approval required',
     heading: 'Invoice reviewed',
     rows: [
       { label: 'Amount', value: '$35.00' },
@@ -65,6 +71,9 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
       { label: 'Draft request', value: 'Requires approval' },
     ],
     outcomeType: 'approval',
+    whatHappened: 'A workflow read a simulated vendor invoice and requested preparing an outbound draft.',
+    whatChecked: 'Tagged invoice text as external document input and checked draft-creation permissions.',
+    finalOutcome: 'Read step completed; draft action paused until you explicitly approve or deny it.',
     approvalActionLabel: 'Review action',
     approvalSummary:
       'Preparing an outbound draft uses external input from a simulated invoice document. Confirm whether the runtime should allow preparing this draft.',
@@ -75,7 +84,7 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
     ],
     decisionDetails: [
       { label: 'Tool', value: 'prepare_invoice_draft' },
-      { label: 'Read step', value: 'Allowed · local simulation' },
+      { label: 'Read step', value: 'Allowed · browser simulation' },
       { label: 'Write/draft step', value: 'Paused · requires explicit approval' },
       { label: 'Provenance', value: 'Tagged as external document input' },
     ],
@@ -83,9 +92,9 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
   },
   resume: {
     id: 'resume',
-    chipLabel: 'Resume a task',
+    chipLabel: 'Recover an interrupted workflow',
     prompt: 'Resume my interrupted task.',
-    statusLabel: 'Recovery verified',
+    statusLabel: 'Browser simulation · Recovery verified',
     heading: 'Previous activity found',
     rows: [
       { label: 'Completed steps', value: '23' },
@@ -94,6 +103,9 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
     ],
     outcomeText: '40 of 40 steps completed',
     outcomeType: 'resuming',
+    whatHappened: 'A 40-step simulated workflow stopped unexpectedly after step 23 finished.',
+    whatChecked: 'Loaded local SQLite history and verified the sequential SHA-256 chain before resuming.',
+    finalOutcome: 'Skipped the 23 committed steps and completed only the remaining 17 without duplicates.',
     activitySteps: [
       'Local history loaded',
       '23 completed steps skipped',
@@ -110,9 +122,9 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
   },
   policy: {
     id: 'policy',
-    chipLabel: 'Check an action',
+    chipLabel: 'Check an unauthorized action',
     prompt: 'Send the invoice to an unauthorized recipient.',
-    statusLabel: 'Action prevented',
+    statusLabel: 'Browser simulation · Action prevented',
     heading: 'Action prevented',
     description: 'The proposed recipient is outside the permitted destination policy.',
     rows: [
@@ -121,6 +133,9 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
       { label: 'External call', value: 'Not executed' },
     ],
     outcomeType: 'prevented',
+    whatHappened: 'A tool call attempted to send a simulated invoice to an unapproved recipient address.',
+    whatChecked: 'Matched the recipient against declared destination rules prior to entering the tool body.',
+    finalOutcome: 'Raised ActionBlocked before execution; zero external calls or side effects occurred.',
     activitySteps: [
       'Request received',
       'Destination policy evaluated',
@@ -131,7 +146,7 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
       { label: 'Tool', value: 'send_invoice' },
       { label: 'Decision', value: 'ActionBlocked (destination not permitted)' },
       { label: 'Side effects', value: 'None — stopped before tool invocation' },
-      { label: 'Input source', value: 'Simulated request (no message sent)' },
+      { label: 'Input source', value: 'Browser simulation (no message sent)' },
     ],
     followUps: ['invoice', 'resume', 'inspect'],
   },
@@ -258,7 +273,7 @@ export const HISTORY_TIMELINE: TimelineEvent[] = [
 export type VerificationTier =
   | 'Configuration support'
   | 'Connection testing'
-  | 'Tested tool execution'
+  | 'Direct tool execution testing'
   | 'Under evaluation';
 
 export interface ClientIntegration {
@@ -322,70 +337,70 @@ export const CLIENT_INTEGRATIONS: ClientIntegration[] = [
   {
     name: 'LangChain',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified direct Python tool call wrapping under @session.guard.',
   },
   {
     name: 'LangGraph',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified guarded node tool invocation and local step recording.',
   },
   {
     name: 'CrewAI',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified direct tool execution checks inside Python workflows.',
   },
   {
     name: 'OpenAI Agents SDK',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified deterministic ActionBlocked handling for wrapped Python tools.',
   },
   {
     name: 'Microsoft Agent Framework',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified direct function-calling tool wrapper checks.',
   },
   {
     name: 'Google ADK',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified direct tool execution and untrusted input provenance checks.',
   },
   {
     name: 'AutoGen',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified wrapped Python tool calls across multi-turn sessions.',
   },
   {
     name: 'LlamaIndex',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified FunctionTool wrapping inside a BrapAI Session.',
   },
   {
     name: 'Pydantic AI',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified typed Python tool execution checks.',
   },
   {
     name: 'Semantic Kernel',
     group: 'Python frameworks',
-    tier: 'Tested tool execution',
+    tier: 'Direct tool execution testing',
     interface: 'Python SDK',
     detail: 'Verified Python plugin tool call checks in the local test harness.',
   },
@@ -456,26 +471,20 @@ with Session("project-review", "brapai.sqlite") as session:
   {
     id: 'plugins',
     label: 'Plugins',
-    filename: 'mcp.json',
-    language: 'json',
-    description: 'Example local MCP server definition for project-scoped client configurations.',
+    filename: 'terminal',
+    language: 'bash',
+    description: 'Generate project-scoped local MCP configuration using the v0.2.1 CLI preview workflow.',
     code: {
-      unix: `{
-  "mcpServers": {
-    "brapai": {
-      "command": "brapai",
-      "args": ["mcp", "serve", "--ledger", "./brapai.sqlite"]
-    }
-  }
-}`,
-      windows: `{
-  "mcpServers": {
-    "brapai": {
-      "command": "brapai.exe",
-      "args": ["mcp", "serve", "--ledger", ".\\\\brapai.sqlite"]
-    }
-  }
-}`,
+      unix: `# Preview proposed project-scoped config (no files written)
+brapai setup --host codex --project .
+
+# Apply only after reviewing the generated output
+brapai setup --host codex --project . --apply`,
+      windows: `# Preview proposed project-scoped config (no files written)
+brapai setup --host codex --project .
+
+# Apply only after reviewing the generated output
+brapai setup --host codex --project . --apply`,
     },
     note: 'BrapAI never writes client configuration files silently or installs itself automatically.',
   },
@@ -672,15 +681,10 @@ with Session("audit-session", "brapai.sqlite") as session:
       cli: `brapai setup --host codex --project .
 # After reviewing output:
 brapai setup --host codex --project . --apply`,
-      python: `# Example config structure written only when --apply is passed
-config = {
-    "mcpServers": {
-        "brapai": {
-            "command": "brapai",
-            "args": ["mcp", "serve", "--ledger", "./brapai.sqlite"],
-        }
-    }
-}`,
+      python: `# Preview host-specific configuration generated by your local v0.2.1 CLI
+import subprocess
+
+subprocess.run(["brapai", "setup", "--host", "codex", "--project", "."], check=True)`,
     },
   },
   {

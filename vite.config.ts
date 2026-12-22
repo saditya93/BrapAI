@@ -4,6 +4,98 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const DEFAULT_SITE_URL =
+  'https://ais-pre-aokc2jk2asvmid5sk3l6z7-627920025381.asia-southeast1.run.app';
+
+const SPA_ROUTES: Array<{
+  route: string;
+  priority: string;
+  title: string;
+  description: string;
+}> = [
+  {
+    route: '/',
+    priority: '1.0',
+    title: 'BrapAI — Open-source Python runtime and local MCP gateway',
+    description:
+      'Give your AI tools a safer way to act. Check actions, review decisions, and recover interrupted work locally with BrapAI v0.2.1.',
+  },
+  {
+    route: '/docs',
+    priority: '0.9',
+    title: 'Documentation — BrapAI v0.2.1',
+    description:
+      'Install BrapAI locally, wrap Python functions, preview MCP client setup, and inspect local execution history.',
+  },
+  {
+    route: '/integrations',
+    priority: '0.8',
+    title: 'Integrations — BrapAI v0.2.1',
+    description:
+      'Supported AI coding tools and Python agent frameworks with clear verification tiers.',
+  },
+  {
+    route: '/playground',
+    priority: '0.8',
+    title: 'Playground — BrapAI Local Simulation',
+    description:
+      'Try deterministic BrapAI examples for project inspection, action review, recovery, and blocked policy decisions.',
+  },
+  {
+    route: '/changelog',
+    priority: '0.7',
+    title: 'Changelog — BrapAI Release History',
+    description: 'Public release notes for BrapAI v0.2.1, v0.2.0, and v0.1.1.',
+  },
+  {
+    route: '/security',
+    priority: '0.8',
+    title: 'Security — BrapAI Permissions, Privacy & Limitations',
+    description:
+      'Local storage model, explicit host consent, secret redaction, and clear runtime boundaries.',
+  },
+];
+
+function resolveSiteUrl(): string {
+  const candidates = [
+    process.env.SITE_URL,
+    process.env.VITE_SITE_URL,
+    process.env.APP_URL,
+  ];
+  for (const raw of candidates) {
+    const trimmed = raw?.trim();
+    if (trimmed && /^https?:\/\//i.test(trimmed) && !trimmed.includes('MY_APP_URL')) {
+      return trimmed.replace(/\/+$/, '');
+    }
+  }
+  return DEFAULT_SITE_URL;
+}
+
+function injectRouteMeta(html: string, title: string, description: string): string {
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="description" content="${description}" />`
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:title" content="${title}" />`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:description" content="${description}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:title" content="${title}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:description" content="${description}" />`
+    );
+}
+
 export default defineConfig(() => {
   return {
     plugins: [
@@ -25,6 +117,50 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+        },
+      },
+      // Generates route-level index.html entry points, 404.html SPA fallback,
+      // and absolute-URL sitemap.xml / robots.txt so direct requests to /docs,
+      // /integrations, /playground, /changelog, and /security return 200 on
+      // any static host without relying on server-specific rewrite rules.
+      {
+        name: 'generate-spa-route-fallbacks-and-sitemap',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const indexHtmlPath = path.join(distDir, 'index.html');
+          if (!fs.existsSync(indexHtmlPath)) {
+            return;
+          }
+
+          const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+          const siteUrl = resolveSiteUrl();
+
+          for (const item of SPA_ROUTES) {
+            if (item.route === '/') {
+              continue;
+            }
+            const routeDir = path.join(distDir, item.route.replace(/^\/+/, ''));
+            fs.mkdirSync(routeDir, {recursive: true});
+            const routeHtml = injectRouteMeta(baseHtml, item.title, item.description);
+            fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf8');
+          }
+
+          // Fallback for GitHub Pages and static hosts that serve 404.html
+          fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf8');
+
+          const sitemapEntries = SPA_ROUTES.map(
+            (item) =>
+              `  <url><loc>${siteUrl}${item.route}</loc><priority>${item.priority}</priority></url>`
+          ).join('\n');
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
+          fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
+          const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf8');
         },
       },
     ],

@@ -4,13 +4,12 @@
 
 BrapAI helps developers check tool actions, review approval decisions, keep a local execution history, and inspect recovery options for interrupted work. It runs locally on Python >=3.10 and integrates through Python SDK decorators or a local Model Context Protocol (MCP) gateway.
 
-## Quick Install (Source Checkout)
+## Quick Install (v0.2.1 Local Source Checkout)
 
-v0.2.1 is an unreleased developer preview. Clone the repository and install inside a Python >=3.10 virtual environment:
+v0.2.1 is an unreleased developer preview. The public GitHub repository (`https://github.com/BrapAi/brapai`) currently ships **v0.1.1**, not v0.2.1. From your local **v0.2.1 source checkout** directory:
 
 ```bash
-git clone https://github.com/BrapAi/brapai.git
-cd brapai
+cd /path/to/brapai-v0.2.1-checkout
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[mcp]"
@@ -18,11 +17,11 @@ brapai check
 brapai setup --host codex --project .
 ```
 
-Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. See `/install.json` for Windows PowerShell commands.
+Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use only verified v0.2.1 CLI commands (`brapai check`, `brapai demo --no-color`, `brapai setup --host codex --project .`). See `/install.json` and `/mcp.json` for Windows PowerShell commands and verified CLI options.
 
 ## Scope & Accurate Boundaries
 
-- Status: v0.2.1 developer preview (source checkout installation).
+- Status: v0.2.1 unreleased developer preview (public GitHub default branch currently serves v0.1.1).
 - License: Apache 2.0.
 - Python requirement: >=3.10.
 - Dependency groups: dev, mcp, models.
@@ -37,6 +36,6 @@ Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. See `
 - [Security](/security): Permission model, local storage, privacy, and explicit limitations.
 - [Full Reference](/llms-full.txt): Consolidated plain-text documentation for agents and tools.
 - [Installation Metadata](/install.json): Machine-readable source installation steps.
-- [MCP Metadata](/mcp.json): Public MCP configuration examples and permission notes.
+- [MCP Metadata](/mcp.json): Public MCP configuration guidance and permission notes.
 - [Software Metadata](/software.json): Structured package and version metadata.
-- [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository.
+- [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository (currently serving v0.1.1).

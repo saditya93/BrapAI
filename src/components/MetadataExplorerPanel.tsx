@@ -159,16 +159,24 @@ function FormattedPreview({ file, raw }: { file: MetadataFileSpec; raw: string }
         </div>
         {urls.map((u) => {
           const pct = Math.max(0, Math.min(100, Math.round(parseFloat(u.priority) * 100)));
+          let routePath = u.loc;
+          try {
+            if (/^https?:\/\//i.test(u.loc)) {
+              routePath = new URL(u.loc).pathname || '/';
+            }
+          } catch {
+            routePath = u.loc;
+          }
           return (
             <div
               key={u.loc}
               className="grid grid-cols-12 items-center gap-3 px-4 py-3 text-[13px]"
             >
               <Link
-                to={u.loc}
+                to={routePath}
                 className="col-span-7 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70"
               >
-                <span>{u.loc}</span>
+                <span>{routePath}</span>
                 <ExternalLink className="h-3 w-3 text-[var(--text-secondary)]" />
               </Link>
               <div className="col-span-5 flex items-center justify-end gap-2.5">
