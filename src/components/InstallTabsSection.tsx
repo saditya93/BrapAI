@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { INSTALL_TABS, type InstallTabId } from '../data/siteData';
 import { CodeBlock } from './CodeBlock';
 
@@ -27,7 +27,7 @@ export function InstallTabsSection() {
             <div
               role="tablist"
               aria-label="Installation methods"
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-secondary)] p-1 border border-[var(--border-hairline)]"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl bg-[var(--bg-secondary)] p-1 border border-[var(--border-hairline)] sm:flex-nowrap sm:rounded-full"
             >
               {INSTALL_TABS.map((tab) => {
                 const active = tab.id === activeId;
@@ -86,13 +86,25 @@ export function InstallTabsSection() {
 
           <div className="mt-4 flex flex-col gap-3 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
             <span>{current.note}</span>
-            <Link
-              to={activeId === 'mcp' ? '/docs?page=mcp-clients' : '/docs'}
-              className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
-            >
-              <span>{activeId === 'mcp' ? 'Interactive MCP guide' : 'Installation docs'}</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </Link>
+            {activeId === 'vscode' ? (
+              <a
+                href="https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
+              >
+                <span>Download in VS Code</span>
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+            ) : (
+              <Link
+                to={activeId === 'mcp' ? '/docs?page=mcp-clients' : '/docs'}
+                className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
+              >
+                <span>{activeId === 'mcp' ? 'Interactive MCP guide' : 'Installation docs'}</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </Link>
+            )}
           </div>
         </div>
       </div>

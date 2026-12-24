@@ -56,7 +56,18 @@ export function IntegrationLogo({
         </svg>
       );
 
+    case 'VS Code':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
+          <path
+            fill="#007ACC"
+            d="M17.58 2.02a1.5 1.5 0 0 0-1.66.29L7.63 9.87 3.99 7.1a1 1 0 0 0-1.28.08l-1.26 1.15a1 1 0 0 0 0 1.47L4.7 12l-3.25 2.2a1 1 0 0 0 0 1.47l1.26 1.15a1 1 0 0 0 1.28.08l3.64-2.77 8.29 7.56a1.5 1.5 0 0 0 1.66.29l3.06-1.47a1.5 1.5 0 0 0 .85-1.35V4.84a1.5 1.5 0 0 0-.85-1.35l-3.06-1.47ZM17.4 17.5 11.1 12l6.3-5.5v11Z"
+          />
+        </svg>
+      );
+
     case 'GitHub Copilot':
+    case 'GitHub Copilot CLI':
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={icon}>
           <defs>

@@ -311,6 +311,15 @@ export function HomePage() {
               <span>Explore GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </a>
+            <a
+              href="https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              <span>Download in VS Code</span>
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </a>
           </motion.div>
 
           <motion.div

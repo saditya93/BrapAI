@@ -44,3 +44,4 @@ Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use o
 - [MCP Metadata](/mcp.json): Public MCP configuration guidance and permission notes.
 - [Software Metadata](/software.json): Structured package and version metadata.
 - [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository.
+- [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview): Official BrapAI extension on the Visual Studio Marketplace.

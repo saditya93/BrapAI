@@ -276,42 +276,81 @@ export type VerificationTier =
   | 'Direct tool execution testing'
   | 'Under evaluation';
 
+export const VSCODE_MARKETPLACE_URL =
+  'https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview';
+
 export interface ClientIntegration {
   name: string;
   group: 'AI tools & editors' | 'Python frameworks';
   tier: VerificationTier;
   interface: string;
   detail: string;
+  statusNote?: string;
+  installUrl?: string;
+  installLabel?: string;
+  installTabId?: 'vscode' | 'codex' | 'claude-code' | 'cursor' | 'copilot-cli';
+  secondaryUrl?: string;
+  secondaryLabel?: string;
 }
 
 export const CLIENT_INTEGRATIONS: ClientIntegration[] = [
   {
-    name: 'Codex',
+    name: 'VS Code',
     group: 'AI tools & editors',
     tier: 'Configuration support',
+    interface: 'VS Code Marketplace',
+    statusNote: 'Live on Marketplace',
+    detail:
+      'Official BrapAI extension published on the Visual Studio Code Marketplace (BrapAI.brapai) for quick local setup.',
+    installUrl: VSCODE_MARKETPLACE_URL,
+    installLabel: 'Install in VS Code',
+    installTabId: 'vscode',
+  },
+  {
+    name: 'Codex',
+    group: 'AI tools & editors',
+    tier: 'Direct tool execution testing',
     interface: 'MCP · CLI setup',
-    detail: 'Project-scoped setup preview via brapai setup --host codex --project . with explicit --apply approval.',
+    statusNote: 'Verified direct execution',
+    detail:
+      'Verified direct tool execution alongside project-scoped setup preview via brapai setup --host codex --project . with explicit --apply approval.',
+    installLabel: 'Setup instructions',
+    installTabId: 'codex',
   },
   {
     name: 'Claude Code',
     group: 'AI tools & editors',
     tier: 'Connection testing',
     interface: 'MCP stdio',
-    detail: 'Tested local MCP gateway connectivity and structured tool responses.',
+    statusNote: 'Community install guide',
+    detail:
+      'Tested local MCP gateway connectivity and structured tool responses. Community installation runs via pip install "brapai[mcp]" and project-scoped setup.',
+    installLabel: 'Community install',
+    installTabId: 'claude-code',
   },
   {
     name: 'Cursor',
     group: 'AI tools & editors',
     tier: 'Configuration support',
     interface: 'MCP project config',
-    detail: 'Local project configuration generation requiring explicit developer confirmation.',
+    statusNote: 'Marketplace review pending',
+    detail:
+      'Local project MCP configuration supported via brapai setup --host cursor --project . (explicit --apply required). Cursor marketplace listing review is pending.',
+    installLabel: 'Setup instructions',
+    installTabId: 'cursor',
   },
   {
-    name: 'GitHub Copilot',
+    name: 'GitHub Copilot CLI',
     group: 'AI tools & editors',
-    tier: 'Under evaluation',
-    interface: 'MCP adapter',
-    detail: 'Configuration alignment is being evaluated; not claimed as verified host interception.',
+    tier: 'Connection testing',
+    interface: 'CLI MCP adapter',
+    statusNote: 'Separate from VS Code',
+    detail:
+      'GitHub Copilot CLI connection testing is tracked separately from the live VS Code Marketplace extension (BrapAI.brapai).',
+    installLabel: 'CLI instructions',
+    installTabId: 'copilot-cli',
+    secondaryUrl: VSCODE_MARKETPLACE_URL,
+    secondaryLabel: 'VS Code ext.',
   },
   {
     name: 'Antigravity',
@@ -406,7 +445,7 @@ export const CLIENT_INTEGRATIONS: ClientIntegration[] = [
   },
 ];
 
-export type InstallTabId = 'mcp' | 'python' | 'plugins' | 'cli';
+export type InstallTabId = 'mcp' | 'python' | 'plugins' | 'cli' | 'vscode';
 
 export interface InstallTab {
   id: InstallTabId;
@@ -503,6 +542,18 @@ brapai check --redact-paths
 brapai check --report diagnostics.json`,
     },
     note: 'All checks and demos run locally without external API keys.',
+  },
+  {
+    id: 'vscode',
+    label: 'VS Code',
+    filename: 'terminal',
+    language: 'bash',
+    description: 'Install the official BrapAI extension from the Visual Studio Marketplace.',
+    code: {
+      unix: `code --install-extension BrapAI.brapai`,
+      windows: `code --install-extension BrapAI.brapai`,
+    },
+    note: 'Also available directly on the Visual Studio Code Marketplace.',
   },
 ];
 
@@ -671,8 +722,8 @@ with Session("audit-session", "brapai.sqlite") as session:
     shortTitle: 'MCP setup',
     summary: 'Connect supported local coding clients through explicit project-scoped configuration.',
     paragraphs: [
-      'BrapAI exposes a local stdio MCP gateway when installed with the .[mcp] extra. Host setup commands are project-scoped and default to dry-run preview mode.',
-      'Verification levels differ across tools: Codex and Cursor currently have configuration support; Claude Code, Antigravity, and Gemini CLI have connection testing; GitHub Copilot and Kiro are under evaluation.',
+      'BrapAI exposes a local stdio MCP gateway when installed with the brapai[mcp] extra. Host setup commands are project-scoped and default to dry-run preview mode.',
+      'Verification levels differ across tools: VS Code extension is live on the Marketplace; Codex has verified direct tool execution testing; Claude Code (with community install instructions), GitHub Copilot CLI (separate from VS Code), Antigravity, and Gemini CLI have connection testing; Cursor has configuration support (marketplace review pending); and Kiro is under evaluation.',
     ],
     code: {
       filename: 'mcp-setup',

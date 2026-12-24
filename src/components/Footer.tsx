@@ -65,6 +65,14 @@ export function Footer() {
               >
                 MCP Registry
               </a>
+              <a
+                href="https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                VS Code Extension
+              </a>
             </div>
 
             <div className="flex flex-col gap-2.5">

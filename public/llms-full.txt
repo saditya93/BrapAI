@@ -91,10 +91,11 @@ with Session("review-project", "brapai.sqlite") as session:
 ## Integrations & Verification Status
 
 Verification levels are explicitly separated:
-- Configuration support: Codex, Cursor (project-scoped setup preview and explicit `--apply`).
-- Connection testing: Claude Code, Antigravity, Gemini CLI (local MCP gateway connectivity testing).
-- Planned / under evaluation: GitHub Copilot, Kiro (no claim of native host interception or official partnership).
-- Direct tool execution testing (Python SDK harness): LangChain, LangGraph, CrewAI, OpenAI Agents SDK, Microsoft Agent Framework, Google ADK, AutoGen, LlamaIndex, Pydantic AI, Semantic Kernel.
+- VS Code extension (live on Marketplace): `BrapAI.brapai` (`https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview`).
+- Direct tool execution testing: Codex (verified direct tool execution + project-scoped setup preview) and Python SDK harness frameworks (LangChain, LangGraph, CrewAI, OpenAI Agents SDK, Microsoft Agent Framework, Google ADK, AutoGen, LlamaIndex, Pydantic AI, Semantic Kernel).
+- Connection testing: Claude Code (community install instructions available), GitHub Copilot CLI (separate from VS Code extension availability), Antigravity, Gemini CLI.
+- Configuration support: Cursor (project-scoped setup preview and explicit `--apply`; marketplace review pending).
+- Under evaluation: Kiro (no claim of native host interception or official partnership).
 
 BrapAI is an independent open-source project and does not imply official partnerships with any listed tool or vendor.
 

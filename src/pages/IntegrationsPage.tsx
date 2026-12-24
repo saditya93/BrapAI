@@ -1,13 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 import {
   CLIENT_INTEGRATIONS,
+  VSCODE_MARKETPLACE_URL,
   type ClientIntegration,
   type VerificationTier,
 } from '../data/siteData';
 import { IntegrationLogo } from '../components/IntegrationLogo';
+import { CodeBlock } from '../components/CodeBlock';
 
 const FILTERS: Array<'All' | VerificationTier> = [
   'All',
@@ -25,7 +27,7 @@ const TIER_META: Record<
     dot: 'bg-emerald-500',
     shortLabel: 'Direct tool execution testing',
     description:
-      'Verified direct Python SDK tool wrapping inside the local test harness.',
+      'Verified direct tool execution checks across Codex and Python SDK harness frameworks.',
   },
   'Connection testing': {
     dot: 'bg-sky-500',
@@ -37,7 +39,7 @@ const TIER_META: Record<
     dot: 'bg-amber-500',
     shortLabel: 'Configuration support',
     description:
-      'Project-scoped setup preview and explicit --apply config generation.',
+      'Live Marketplace extension or project-scoped setup preview with explicit --apply approval.',
   },
   'Under evaluation': {
     dot: 'bg-zinc-400',
@@ -48,16 +50,118 @@ const TIER_META: Record<
 };
 
 const HERO_DOCK_LOGOS = [
+  'VS Code',
+  'Codex',
   'Claude Code',
   'Cursor',
-  'Codex',
+  'GitHub Copilot CLI',
   'Gemini CLI',
   'Antigravity',
-  'GitHub Copilot',
   'Kiro',
 ];
 
-function HostCard({ item }: { item: ClientIntegration }) {
+type PlatformInstallTabId = 'vscode' | 'codex' | 'claude-code' | 'cursor' | 'copilot-cli';
+
+interface PlatformInstallGuide {
+  id: PlatformInstallTabId;
+  label: string;
+  logoName: string;
+  status: string;
+  summary: string;
+  filename: string;
+  code: string;
+  note: string;
+  actionLabel?: string;
+  actionUrl?: string;
+}
+
+const PLATFORM_GUIDES: PlatformInstallGuide[] = [
+  {
+    id: 'vscode',
+    label: 'VS Code',
+    logoName: 'VS Code',
+    status: 'Live on Marketplace',
+    summary:
+      'Install the official BrapAI extension directly from the Visual Studio Code Marketplace or via the VS Code CLI.',
+    filename: 'terminal',
+    code: `code --install-extension BrapAI.brapai`,
+    note: 'Extension ID: BrapAI.brapai. Works alongside the local Python runtime (v0.2.1).',
+    actionLabel: 'Install in VS Code',
+    actionUrl: VSCODE_MARKETPLACE_URL,
+  },
+  {
+    id: 'codex',
+    label: 'Codex',
+    logoName: 'Codex',
+    status: 'Verified direct tool execution',
+    summary:
+      'Install from PyPI, preview project-scoped configuration, and apply only after reviewing the generated diff.',
+    filename: 'codex-setup.sh',
+    code: `python -m pip install "brapai[mcp]"
+brapai check
+brapai setup --host codex --project .
+
+# Apply only after reviewing the dry-run preview
+brapai setup --host codex --project . --apply`,
+    note: 'Verified direct tool execution. BrapAI never writes config files without --apply.',
+  },
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    logoName: 'Claude Code',
+    status: 'Community install guide',
+    summary:
+      'Community installation instructions for connecting Claude Code to the local BrapAI stdio MCP gateway.',
+    filename: 'claude-code-community.sh',
+    code: `# 1. Install BrapAI v0.2.1 with MCP gateway extras
+python -m pip install "brapai[mcp]"
+
+# 2. Verify Python >=3.10, SQLite WAL, and MCP extras
+brapai check
+
+# 3. Preview project-scoped configuration (no files written)
+brapai setup --host claude-code --project .`,
+    note: 'Independent community integration. Review the generated scope before registering in Claude Code.',
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    logoName: 'Cursor',
+    status: 'Marketplace review pending',
+    summary:
+      'Use the local CLI setup preview while the Cursor marketplace listing review is pending.',
+    filename: 'cursor-setup.sh',
+    code: `python -m pip install "brapai[mcp]"
+brapai setup --host cursor --project .
+
+# Apply only after reviewing the generated output
+brapai setup --host cursor --project . --apply`,
+    note: 'Cursor marketplace review is pending. Local project-scoped setup is ready now.',
+  },
+  {
+    id: 'copilot-cli',
+    label: 'GitHub Copilot CLI',
+    logoName: 'GitHub Copilot CLI',
+    status: 'CLI connection testing',
+    summary:
+      'GitHub Copilot CLI connection testing is tracked separately from the live VS Code Marketplace extension.',
+    filename: 'copilot-cli.sh',
+    code: `# Verify local runtime and MCP gateway readiness
+python -m pip install "brapai[mcp]"
+brapai check`,
+    note: 'Looking for editor support? The VS Code Marketplace extension (BrapAI.brapai) is live separately.',
+    actionLabel: 'Open VS Code extension',
+    actionUrl: VSCODE_MARKETPLACE_URL,
+  },
+];
+
+function HostCard({
+  item,
+  onSelectGuide,
+}: {
+  item: ClientIntegration;
+  onSelectGuide: (tabId: PlatformInstallTabId) => void;
+}) {
   const tier = TIER_META[item.tier];
   const hasSetup = item.tier !== 'Under evaluation';
 
@@ -70,14 +174,26 @@ function HostCard({ item }: { item: ClientIntegration }) {
             size="lg"
             className="transition-transform duration-200 group-hover:scale-[1.04]"
           />
-          {hasSetup && (
-            <Link
-              to="/docs?page=mcp-clients"
-              aria-label={`Open MCP setup guide for ${item.name}`}
+          {item.installUrl ? (
+            <a
+              href={item.installUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${item.name} Marketplace listing`}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] opacity-70 transition-all duration-150 hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] hover:opacity-100"
             >
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
-            </Link>
+            </a>
+          ) : (
+            hasSetup && (
+              <Link
+                to="/docs?page=mcp-clients"
+                aria-label={`Open MCP setup guide for ${item.name}`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] opacity-70 transition-all duration-150 hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] hover:opacity-100"
+              >
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
+              </Link>
+            )
           )}
         </div>
 
@@ -93,11 +209,55 @@ function HostCard({ item }: { item: ClientIntegration }) {
         </p>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3.5">
-        <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)]">
-          <span className={`h-2 w-2 rounded-full ${tier.dot}`} aria-hidden="true" />
-          <span className="truncate">{tier.shortLabel}</span>
-        </span>
+      <div className="mt-5 space-y-3 border-t border-[var(--border-hairline)] pt-3.5">
+        <div className="space-y-1">
+          <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)]">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${tier.dot}`} aria-hidden="true" />
+            <span className="truncate">{tier.shortLabel}</span>
+          </span>
+          {item.statusNote && (
+            <div className="pl-4 text-[11px] text-[var(--text-secondary)]">{item.statusNote}</div>
+          )}
+        </div>
+
+        {(item.installUrl || item.installTabId || item.secondaryUrl) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {item.installUrl ? (
+              <a
+                href={item.installUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--accent-solid)] px-3 text-[11px] font-medium text-[var(--accent-contrast)] transition-opacity hover:opacity-85 whitespace-nowrap"
+              >
+                <span>{item.installLabel ?? 'Install'}</span>
+                <ArrowUpRight className="h-3 w-3" strokeWidth={1.7} />
+              </a>
+            ) : (
+              item.installTabId && (
+                <button
+                  type="button"
+                  onClick={() => onSelectGuide(item.installTabId!)}
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-secondary)] px-3 text-[11px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] cursor-pointer whitespace-nowrap"
+                >
+                  <span>{item.installLabel ?? 'Install guide'}</span>
+                  <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
+                </button>
+              )
+            )}
+
+            {item.secondaryUrl && (
+              <a
+                href={item.secondaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-hairline)] px-3 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap"
+              >
+                <span>{item.secondaryLabel ?? 'More'}</span>
+                <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} />
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -137,6 +297,8 @@ function FrameworkRow({ item }: { item: ClientIntegration }) {
 export function IntegrationsPage() {
   const [filter, setFilter] = useState<'All' | VerificationTier>('All');
   const [query, setQuery] = useState('');
+  const [activeGuideId, setActiveGuideId] = useState<PlatformInstallTabId>('vscode');
+  const guideRef = useRef<HTMLElement>(null);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { All: CLIENT_INTEGRATIONS.length };
@@ -155,14 +317,21 @@ export function IntegrationsPage() {
         item.name.toLowerCase().includes(q) ||
         item.interface.toLowerCase().includes(q) ||
         item.detail.toLowerCase().includes(q) ||
-        item.tier.toLowerCase().includes(q)
+        item.tier.toLowerCase().includes(q) ||
+        (item.statusNote ?? '').toLowerCase().includes(q)
       );
     });
   }, [filter, query]);
 
   const hosts = visible.filter((i) => i.group === 'AI tools & editors');
   const frameworks = visible.filter((i) => i.group === 'Python frameworks');
-  const showGenericMcpTile = filter === 'All' && query.trim() === '' && hosts.length > 0;
+  const activeGuide =
+    PLATFORM_GUIDES.find((g) => g.id === activeGuideId) ?? PLATFORM_GUIDES[0];
+
+  const handleSelectGuide = (tabId: PlatformInstallTabId) => {
+    setActiveGuideId(tabId);
+    guideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="mx-auto max-w-[1160px] px-5 py-14 sm:px-8 sm:py-20">
@@ -176,8 +345,9 @@ export function IntegrationsPage() {
             Works alongside your AI tools.
           </h1>
           <p className="mt-4 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-            Each integration lists its current verification level. BrapAI is an independent
-            open-source project and does not imply official partnerships with any listed tool or vendor.
+            Each integration lists its current verification level and installation path. BrapAI is
+            an independent open-source project and does not imply official partnerships with any
+            listed tool or vendor.
           </p>
         </div>
 
@@ -282,7 +452,8 @@ export function IntegrationsPage() {
                   AI tools &amp; editors
                 </h2>
                 <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  Local MCP stdio gateway integrations and project-scoped configuration guides.
+                  Marketplace extension, local MCP stdio gateway integrations, and project-scoped
+                  setup guides.
                 </p>
               </div>
               <Link
@@ -296,37 +467,103 @@ export function IntegrationsPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {hosts.map((item) => (
-                <HostCard key={item.name} item={item} />
+                <HostCard key={item.name} item={item} onSelectGuide={handleSelectGuide} />
               ))}
-
-              {showGenericMcpTile && (
-                <Link
-                  to="/docs?page=mcp-clients"
-                  className="group flex flex-col justify-between rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-secondary)]/30 p-5 transition-colors duration-150 hover:bg-[var(--bg-secondary)]/70"
-                >
-                  <div>
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] font-mono text-xs font-semibold text-[var(--text-primary)]">
-                      MCP
-                    </div>
-                    <h3 className="mt-4 text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)]">
-                      Any MCP client
-                    </h3>
-                    <p className="mt-2 text-[13px] leading-[1.58] text-[var(--text-secondary)]">
-                      Connect other local stdio MCP clients using the standard JSON server block.
-                    </p>
-                  </div>
-                  <span className="mt-5 inline-flex items-center gap-1.5 border-t border-[var(--border-hairline)] pt-3.5 text-xs font-medium text-[var(--text-primary)]">
-                    <span>View setup docs</span>
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={1.7}
-                    />
-                  </span>
-                </Link>
-              )}
             </div>
           </section>
         )}
+
+        {/* Platform Installation & Community Setup Panel */}
+        <section
+          ref={guideRef}
+          id="platform-install"
+          className="scroll-mt-24 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)]/35 p-5 sm:p-7"
+        >
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="text-lg font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                Platform installation
+              </h2>
+              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                Install commands and community setup steps for supported editors and CLIs.
+              </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Platform installation guides"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-primary)] p-1 sm:rounded-full"
+            >
+              {PLATFORM_GUIDES.map((guide) => {
+                const active = guide.id === activeGuideId;
+                return (
+                  <button
+                    key={guide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveGuideId(guide.id)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[var(--accent-solid)] text-[var(--accent-contrast)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {guide.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-4 lg:col-span-5">
+              <div className="flex items-center gap-3">
+                <IntegrationLogo name={activeGuide.logoName} size="md" />
+                <div>
+                  <div className="text-[15px] font-medium text-[var(--text-primary)]">
+                    {activeGuide.label}
+                  </div>
+                  <div className="text-xs text-[var(--text-secondary)]">{activeGuide.status}</div>
+                </div>
+              </div>
+              <p className="text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                {activeGuide.summary}
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {activeGuide.actionUrl && (
+                  <a
+                    href={activeGuide.actionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-4 text-xs font-medium text-[var(--accent-contrast)] transition-opacity hover:opacity-85 whitespace-nowrap"
+                  >
+                    <span>{activeGuide.actionLabel}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  </a>
+                )}
+                <Link
+                  to="/docs?page=mcp-clients"
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] whitespace-nowrap"
+                >
+                  <span>Full MCP guide</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </Link>
+              </div>
+              <p className="text-[11px] leading-[1.55] text-[var(--text-secondary)]">
+                {activeGuide.note}
+              </p>
+            </div>
+
+            <div className="lg:col-span-7">
+              <CodeBlock
+                code={activeGuide.code}
+                language="bash"
+                filename={activeGuide.filename}
+              />
+            </div>
+          </div>
+        </section>
 
         {frameworks.length > 0 && (
           <section className="space-y-5">
