@@ -14,7 +14,6 @@ interface LegalDocumentLayoutProps {
   summary: string;
   updatedLabel: string;
   sections: LegalSection[];
-  note?: string;
 }
 
 export function LegalDocumentLayout({
@@ -23,7 +22,6 @@ export function LegalDocumentLayout({
   summary,
   updatedLabel,
   sections,
-  note,
 }: LegalDocumentLayoutProps) {
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
 
@@ -117,12 +115,6 @@ export function LegalDocumentLayout({
 
         {/* Main Document Body */}
         <article className="max-w-[68ch] space-y-10 lg:col-span-9">
-          {note && (
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] px-4 py-3 text-xs leading-[1.6] text-[var(--text-secondary)]">
-              {note}
-            </div>
-          )}
-
           {sections.map((section) => (
             <section
               key={section.id}
@@ -157,6 +149,17 @@ export function LegalDocumentLayout({
             <Link to="/security" className="hover:text-[var(--text-primary)] transition-colors">
               Security
             </Link>
+            <Link to="/contact" className="hover:text-[var(--text-primary)] transition-colors">
+              Contact
+            </Link>
+            <a
+              href="https://github.com/BrapAi/brapai/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--text-primary)] transition-colors"
+            >
+              GitHub Issues
+            </a>
           </div>
         </article>
       </div>

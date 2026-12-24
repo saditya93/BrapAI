@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
   motion,
@@ -33,7 +33,11 @@ function hasSeenIntro(): boolean {
 
 function markIntroSeen() {
   try {
-    localStorage.setItem(INTRO_SEEN_KEY, 'true');
+    const consentRaw = localStorage.getItem('brapai-cookie-consent');
+    const allowPreferences = consentRaw ? JSON.parse(consentRaw)?.preferences !== false : true;
+    if (allowPreferences) {
+      localStorage.setItem(INTRO_SEEN_KEY, 'true');
+    }
   } catch {
     // Ignore storage errors in restricted contexts
   }
@@ -43,7 +47,13 @@ function markIntroSeen() {
  * Isolated component so useScroll({ target: introRef }) only mounts
  * when the intro <section> is actually rendered and hydrated in the DOM.
  */
-function RocketLaunchIntro({ onLaunch }: { onLaunch: () => void }) {
+function RocketLaunchIntro({
+  onLaunch,
+  onSkip,
+}: {
+  onLaunch: () => void;
+  onSkip: () => void;
+}) {
   const introRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: introProgress } = useScroll({
@@ -167,6 +177,19 @@ function RocketLaunchIntro({ onLaunch }: { onLaunch: () => void }) {
         />
       </motion.div>
 
+      {/* Subtle skip intro option */}
+      <motion.button
+        type="button"
+        onClick={onSkip}
+        style={{ opacity: cueOpacity }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.45, duration: 0.35 }}
+        className="absolute top-5 right-5 rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-interactive)] hover:text-[var(--text-primary)] sm:top-6 sm:right-8 cursor-pointer"
+      >
+        Skip intro
+      </motion.button>
+
       {/* Minimal scroll cue */}
       <motion.button
         type="button"
@@ -192,21 +215,34 @@ function RocketLaunchIntro({ onLaunch }: { onLaunch: () => void }) {
 
 export function HomePage() {
   const prefersReducedMotion = useReducedMotion();
+  const location = useLocation();
+  const jumpToWaitlist =
+    location.hash === '#early-access' ||
+    new URLSearchParams(location.search).get('waitlist') === 'open' ||
+    Boolean((location.state as { openWaitlist?: boolean } | null)?.openWaitlist);
   // Latch on mount so completing the launch never causes a mid-scroll layout jump
-  const [showIntro] = useState<boolean>(() => !hasSeenIntro());
+  const [showIntro, setShowIntro] = useState<boolean>(() => !hasSeenIntro() && !jumpToWaitlist);
   const heroRef = useRef<HTMLElement>(null);
 
-  const shouldRenderIntro = showIntro && !prefersReducedMotion;
+  const shouldRenderIntro = showIntro && !prefersReducedMotion && !jumpToWaitlist;
 
   const handleLaunchToHero = () => {
     markIntroSeen();
     heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleSkipIntro = () => {
+    markIntroSeen();
+    setShowIntro(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   return (
     <div className="bg-[var(--bg-primary)] text-[var(--text-primary)]">
       {/* Stage 1: One-Time Full-Viewport Logo Rocket Launch Intro (new visitors only) */}
-      {shouldRenderIntro && <RocketLaunchIntro onLaunch={handleLaunchToHero} />}
+      {shouldRenderIntro && (
+        <RocketLaunchIntro onLaunch={handleLaunchToHero} onSkip={handleSkipIntro} />
+      )}
 
       {/* Stage 2: Full-Size Unclipped Interactive Hero Section */}
       <section

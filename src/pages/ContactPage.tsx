@@ -65,6 +65,7 @@ export function ContactPage() {
             </div>
             <Link
               to="/#early-access"
+              state={{ openWaitlist: true }}
               className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
             >
               <span>Join the waitlist</span>

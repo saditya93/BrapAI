@@ -36,7 +36,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FFFFFF');
     }
     try {
-      localStorage.setItem('brapai-theme', theme);
+      const consentRaw = localStorage.getItem('brapai-cookie-consent');
+      const allowPreferences = consentRaw ? JSON.parse(consentRaw)?.preferences !== false : true;
+      if (allowPreferences) {
+        localStorage.setItem('brapai-theme', theme);
+      } else {
+        localStorage.removeItem('brapai-theme');
+      }
     } catch {
       // Ignore storage errors in sandboxed contexts
     }

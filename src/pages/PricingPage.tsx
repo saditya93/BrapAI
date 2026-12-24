@@ -108,6 +108,7 @@ export function PricingPage() {
           <div className="mt-8">
             <Link
               to="/#early-access"
+              state={{ openWaitlist: true }}
               className="group inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] px-5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-solid)] hover:border-[var(--accent-solid)] hover:text-[var(--accent-contrast)]"
             >
               <span>Join the waitlist</span>

@@ -6,14 +6,14 @@ const TERMS_SECTIONS: LegalSection[] = [
     id: 'license',
     heading: '1. Open-source license',
     paragraphs: [
-      'BrapAI is distributed as open-source software under the Apache License, Version 2.0. Your use, modification, and distribution of the software are governed by the terms of that license.',
+      'BrapAI v0.2.1 is distributed as open-source software under the Apache License, Version 2.0. Your use, modification, and distribution of the software are governed by the terms of that license.',
     ],
   },
   {
     id: 'website-simulations',
     heading: '2. Website demonstrations',
     paragraphs: [
-      'Interactive previews and simulations on this website use deterministic sample fixtures for illustration only. They do not guarantee identical behavior across every third-party AI host, tool, or operating environment.',
+      'Interactive previews and simulations on this website use deterministic sample data for illustration only. They do not guarantee identical behavior across every third-party AI host, tool, or operating environment.',
     ],
   },
   {
@@ -28,7 +28,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     id: 'third-party-tools',
     heading: '4. Third-party tools and integrations',
     paragraphs: [
-      'References to third-party AI tools, editors, or Python agent frameworks are provided for compatibility documentation only and do not imply official partnerships, endorsements, or warranties.',
+      'References to third-party AI tools, editors, registries, or Python agent frameworks are provided for compatibility documentation only and do not imply official partnerships, endorsements, or warranties.',
     ],
   },
   {
@@ -40,9 +40,10 @@ const TERMS_SECTIONS: LegalSection[] = [
     ],
   },
   {
-    id: 'changes',
-    heading: '6. Changes to these terms',
+    id: 'contact-and-changes',
+    heading: '6. Contact and changes',
     paragraphs: [
+      'Questions regarding these terms or open-source licensing can be directed to the BrapAI maintainers via the GitHub repository (https://github.com/BrapAi/brapai/issues) or the Contact page below.',
       'These terms may be updated as the project and website evolve. Continued use of this website or software indicates acceptance of the updated terms.',
     ],
   },
@@ -53,10 +54,9 @@ export function TermsPage() {
     <LegalDocumentLayout
       kicker="Legal"
       title="Terms of Service"
-      summary="Terms governing use of the BrapAI website and open-source software."
-      updatedLabel="Apache 2.0 · Current site terms"
+      summary="Terms governing use of the BrapAI website and Apache 2.0 open-source software."
+      updatedLabel="Last updated: December 23, 2026"
       sections={TERMS_SECTIONS}
-      note="Note: This page reflects the Apache 2.0 license and verified runtime boundaries. Your local D:/BrapAI-launch-021/submissions-021/website-copy/terms.md file was not attached to this workspace; paste its contents anytime to replace this text verbatim."
     />
   );
 }

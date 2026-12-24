@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { openCookieSettings } from './CookieConsent';
 
 export function Footer() {
   return (
@@ -56,9 +57,14 @@ export function Footer() {
               <Link to="/changelog" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Changelog
               </Link>
-              <Link to="/docs?page=mcp-clients" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+              <a
+                href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BrapAi%2Fbrapai/versions/0.2.1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              >
                 MCP Registry
-              </Link>
+              </a>
             </div>
 
             <div className="flex flex-col gap-2.5">
@@ -90,6 +96,13 @@ export function Footer() {
               >
                 License
               </a>
+              <button
+                type="button"
+                onClick={openCookieSettings}
+                className="w-fit text-left text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                Cookie settings
+              </button>
             </div>
           </div>
         </div>

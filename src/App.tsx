@@ -4,6 +4,7 @@ import { MotionConfig } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { CookieConsent } from './components/CookieConsent';
 import { HomePage } from './pages/HomePage';
 
 const DocsPage = lazy(() =>
@@ -173,6 +174,7 @@ export default function App() {
               </Suspense>
             </main>
             <Footer />
+            <CookieConsent />
           </div>
         </BrowserRouter>
       </ThemeProvider>
