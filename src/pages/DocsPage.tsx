@@ -173,7 +173,7 @@ export function DocsPage() {
         {/* Main Article Content */}
         <article className={`lg:col-span-9 ${isWideDoc ? 'max-w-none' : 'lg:max-w-[740px]'}`}>
           <div className="text-xs text-[var(--text-secondary)]">
-            {activeDoc.section} · v0.2.1 preview
+            {activeDoc.section} · v0.2.1
           </div>
           <h1 className="mt-2 text-[clamp(1.9rem,3.6vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
             {activeDoc.title}

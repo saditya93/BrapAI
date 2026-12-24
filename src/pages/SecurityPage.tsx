@@ -23,7 +23,7 @@ const LIMITATIONS = [
   'BrapAI only evaluates tool calls routed through its Python SDK decorators (@session.guard) or local MCP gateway. It does not automatically intercept arbitrary native shell commands or OS actions.',
   'Local history deduplication cannot guarantee exactly-once external behavior across third-party APIs that lack idempotency keys.',
   'When an interruption occurs during an external call whose outcome is unknown, BrapAI marks the step for review rather than automatically retrying.',
-  'The v0.2.1 release is an unreleased developer preview. Do not treat it as a complete sandbox or universal security boundary.',
+  'Do not treat BrapAI v0.2.1 as a complete sandbox or universal security boundary across arbitrary host environments.',
 ];
 
 export function SecurityPage() {
@@ -31,7 +31,7 @@ export function SecurityPage() {
     <div className="mx-auto max-w-[1160px] px-5 py-16 sm:px-8 sm:py-24">
       <div className="max-w-2xl">
         <div className="text-xs font-medium text-[var(--text-secondary)]">
-          Security &amp; scope · v0.2.1 preview
+          Security &amp; scope · v0.2.1
         </div>
         <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
           Permissions, privacy and limitations.

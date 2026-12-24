@@ -219,9 +219,14 @@ async function startServer(): Promise<void> {
       '/',
       '/docs',
       '/integrations',
+      '/pricing',
       '/playground',
       '/changelog',
       '/security',
+      '/privacy',
+      '/terms',
+      '/about',
+      '/contact',
     ]);
 
     app.get('*', async (req, res) => {

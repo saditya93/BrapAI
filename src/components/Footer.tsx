@@ -22,18 +22,18 @@ export function Footer() {
               <span className="font-brand text-[15px] tracking-[0.04em]">BrapAI</span>
             </Link>
             <p className="text-xs text-[var(--text-secondary)]">
-              Open-source Python runtime and local MCP gateway · v0.2.1 preview
+              Open-source Python runtime and local MCP gateway · v0.2.1
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-x-8 gap-y-6 text-xs">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-8 text-xs sm:grid-cols-4">
             <div className="flex flex-col gap-2.5">
               <span className="font-medium text-[var(--text-primary)]">Product</span>
-              <Link to="/docs" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-                Documentation
-              </Link>
               <Link to="/integrations" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Integrations
+              </Link>
+              <Link to="/pricing" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Pricing
               </Link>
               <Link to="/playground" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Playground
@@ -41,12 +41,9 @@ export function Footer() {
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <span className="font-medium text-[var(--text-primary)]">Resources</span>
-              <Link to="/changelog" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-                Changelog
-              </Link>
-              <Link to="/security" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-                Security
+              <span className="font-medium text-[var(--text-primary)]">Developers</span>
+              <Link to="/docs" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Documentation
               </Link>
               <a
                 href="https://github.com/BrapAi/brapai"
@@ -56,18 +53,42 @@ export function Footer() {
               >
                 GitHub
               </a>
+              <Link to="/changelog" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Changelog
+              </Link>
+              <Link to="/docs?page=mcp-clients" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                MCP Registry
+              </Link>
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <span className="font-medium text-[var(--text-primary)]">Metadata</span>
-              <a href="/llms.txt" className="font-mono text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-                llms.txt
-              </a>
-              <a href="/install.json" className="font-mono text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-                install.json
-              </a>
-              <a href="/mcp.json" className="font-mono text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-                mcp.json
+              <span className="font-medium text-[var(--text-primary)]">Company</span>
+              <Link to="/about" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                About
+              </Link>
+              <Link to="/contact" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Contact
+              </Link>
+              <Link to="/security" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Security
+              </Link>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <span className="font-medium text-[var(--text-primary)]">Legal</span>
+              <Link to="/privacy" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Privacy
+              </Link>
+              <Link to="/terms" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Terms
+              </Link>
+              <a
+                href="https://opensource.org/licenses/Apache-2.0"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                License
               </a>
             </div>
           </div>

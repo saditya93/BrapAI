@@ -17,6 +17,8 @@ import { InstallTabsSection } from '../components/InstallTabsSection';
 import { SupportedLogoMarquee } from '../components/SupportedLogoMarquee';
 import { ValidationSection } from '../components/ValidationSection';
 import { WaitlistSection } from '../components/WaitlistSection';
+import { ShowcaseDemoSection } from '../components/ShowcaseDemoSection';
+import spaceBackdropImg from '../assets/images/brapai_space_backdrop_1798088366691.jpg';
 
 const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
 const INTRO_SEEN_KEY = 'brapai-intro-seen';
@@ -297,6 +299,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Stage 3: Cursor-inspired interactive workspace demo window */}
+      <ShowcaseDemoSection />
+
       {/* Section A — See what happened */}
       <HistoryTimelineSection />
 
@@ -315,19 +320,43 @@ export function HomePage() {
       {/* Section F — Discreet Pro Early Access Waitlist */}
       <WaitlistSection />
 
-      {/* Closing Section */}
-      <section className="border-t border-[var(--border-hairline)]">
-        <div className="mx-auto max-w-[1160px] px-5 py-28 text-center sm:px-8 sm:py-36">
-          <h2 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.035em] text-[var(--text-primary)]">
-            Build with confidence.
-          </h2>
-          <p className="mx-auto mt-5 max-w-[44ch] text-[15px] leading-[1.6] text-[var(--text-secondary)] sm:text-[17px]">
+      {/* Closing Deep-Space Tagline & CTA Section */}
+      <section
+        aria-label="BrapAI closing statement"
+        className="relative overflow-hidden border-t border-[var(--border-hairline)] bg-[#050506] text-white"
+      >
+        <img
+          src={spaceBackdropImg}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/65"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1160px] px-5 py-32 text-center sm:px-8 sm:py-44">
+          <motion.h2
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto max-w-[26ch] text-[clamp(1.85rem,4vw,3.1rem)] leading-[1.16] font-medium tracking-[-0.032em] text-white [text-wrap:balance]"
+          >
+            Wherever artificial intelligence takes action, BrapAI provides the infrastructure behind
+            it.
+          </motion.h2>
+          <p className="mx-auto mt-6 max-w-[46ch] text-[15px] leading-[1.6] text-white/75 sm:text-[17px]">
             Explore BrapAI and bring more visibility to the actions your AI tools perform.
           </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/docs"
-              className="inline-flex h-10 items-center rounded-full bg-[var(--accent-solid)] px-5 text-sm font-medium text-[var(--accent-contrast)] transition-opacity hover:opacity-85"
+              className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-85"
             >
               Get started
             </Link>
@@ -335,7 +364,7 @@ export function HomePage() {
               href="https://github.com/BrapAi/brapai"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center rounded-full border border-[var(--border-hairline)] px-5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="inline-flex h-10 items-center rounded-full border border-white/25 bg-black/25 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/55 hover:bg-white/10"
             >
               Explore GitHub
             </a>

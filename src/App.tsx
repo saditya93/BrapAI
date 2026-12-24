@@ -12,6 +12,9 @@ const DocsPage = lazy(() =>
 const IntegrationsPage = lazy(() =>
   import('./pages/IntegrationsPage').then((mod) => ({ default: mod.IntegrationsPage }))
 );
+const PricingPage = lazy(() =>
+  import('./pages/PricingPage').then((mod) => ({ default: mod.PricingPage }))
+);
 const PlaygroundPage = lazy(() =>
   import('./pages/PlaygroundPage').then((mod) => ({ default: mod.PlaygroundPage }))
 );
@@ -20,6 +23,18 @@ const ChangelogPage = lazy(() =>
 );
 const SecurityPage = lazy(() =>
   import('./pages/SecurityPage').then((mod) => ({ default: mod.SecurityPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/PrivacyPage').then((mod) => ({ default: mod.PrivacyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/TermsPage').then((mod) => ({ default: mod.TermsPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((mod) => ({ default: mod.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((mod) => ({ default: mod.ContactPage }))
 );
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
@@ -31,12 +46,17 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/docs': {
     title: 'Documentation — BrapAI v0.2.1',
     description:
-      'Install BrapAI locally, wrap Python functions, preview MCP client setup, and inspect local execution history.',
+      'Install BrapAI from PyPI, wrap Python functions, preview MCP client setup, and inspect local execution history.',
   },
   '/integrations': {
     title: 'Integrations — BrapAI v0.2.1',
     description:
       'Supported AI coding tools and Python agent frameworks with clear verification tiers.',
+  },
+  '/pricing': {
+    title: 'Pricing — BrapAI Open Source & Early Access',
+    description:
+      'Essential local protection is free and open source under Apache 2.0. Join the waitlist for future team updates.',
   },
   '/playground': {
     title: 'Playground — BrapAI Browser Simulation',
@@ -52,13 +72,40 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     description:
       'Local storage model, explicit host consent, secret redaction, and clear runtime boundaries.',
   },
+  '/privacy': {
+    title: 'Privacy Policy — BrapAI',
+    description:
+      'How the BrapAI website, browser simulations, waitlist form, and local Python runtime handle information.',
+  },
+  '/terms': {
+    title: 'Terms of Service — BrapAI',
+    description: 'Terms governing use of the BrapAI website and Apache 2.0 open-source software.',
+  },
+  '/about': {
+    title: 'About — BrapAI',
+    description:
+      'Wherever artificial intelligence takes action, BrapAI provides the infrastructure behind it.',
+  },
+  '/contact': {
+    title: 'Contact — BrapAI',
+    description:
+      'Reach BrapAI via GitHub Issues, review security documentation, or join the early access waitlist.',
+  },
 };
 
 function ScrollAndMetaManager() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
+
     const meta = ROUTE_META[pathname] || ROUTE_META['/'];
     document.title = meta.title;
     const descTag = document.querySelector('meta[name="description"]');
@@ -67,7 +114,16 @@ function ScrollAndMetaManager() {
     if (ogTitle) ogTitle.setAttribute('content', meta.title);
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', meta.description);
-  }, [pathname]);
+
+    const canonicalHref = `${window.location.origin}${pathname === '/' ? '/' : pathname}`;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', canonicalHref);
+  }, [pathname, hash]);
 
   return null;
 }
@@ -98,16 +154,20 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/docs" element={<DocsPage />} />
                   <Route path="/integrations" element={<IntegrationsPage />} />
+                  <Route path="/pricing" element={<PricingPage />} />
                   <Route path="/playground" element={<PlaygroundPage />} />
                   <Route path="/changelog" element={<ChangelogPage />} />
                   <Route path="/security" element={<SecurityPage />} />
+                  <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/terms" element={<TermsPage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/contact" element={<ContactPage />} />
 
                   {/* Clean redirects for legacy routes */}
                   <Route path="/product" element={<Navigate to="/" replace />} />
                   <Route path="/architecture" element={<Navigate to="/docs" replace />} />
                   <Route path="/developers" element={<Navigate to="/docs" replace />} />
                   <Route path="/benchmarks" element={<Navigate to="/security" replace />} />
-                  <Route path="/about" element={<Navigate to="/security" replace />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>

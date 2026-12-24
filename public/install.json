@@ -1,45 +1,43 @@
 {
   "package": "brapai",
-  "version": "0.2.1-dev",
-  "release_status": "developer_preview_unreleased",
+  "version": "0.2.1",
+  "release_status": "published_pypi",
   "license": "Apache-2.0",
   "repository": "https://github.com/BrapAi/brapai",
-  "public_repository_version": "0.1.1",
+  "pypi_package": "https://pypi.org/project/brapai/",
   "python_requires": ">=3.10",
   "dependency_groups": ["dev", "mcp", "models"],
   "notes": [
-    "v0.2.1 is an unreleased developer preview. The public GitHub default branch (https://github.com/BrapAi/brapai) currently ships v0.1.1, NOT v0.2.1.",
-    "Do not clone https://github.com/BrapAi/brapai.git expecting v0.2.1 CLI features (such as brapai check or brapai setup).",
-    "Run the commands below from your local v0.2.1 source checkout directory inside a Python >=3.10 virtual environment to avoid PEP 668 externally-managed-environment errors."
+    "BrapAI v0.2.1 is published on PyPI under Apache 2.0.",
+    "Install inside a Python >=3.10 virtual environment to avoid PEP 668 externally-managed-environment errors on modern Linux/macOS.",
+    "Always run brapai setup without --apply first and review the proposed configuration before confirming."
   ],
   "installation": {
-    "clone_and_venv": {
-      "description": "Inside your local v0.2.1 source checkout directory, create and activate an isolated Python >=3.10 virtual environment.",
+    "virtual_env": {
+      "description": "Create and activate an isolated Python >=3.10 virtual environment.",
       "unix": [
-        "cd /path/to/brapai-v0.2.1-checkout",
         "python3 -m venv .venv",
         "source .venv/bin/activate"
       ],
       "windows_powershell": [
-        "cd C:\\path\\to\\brapai-v0.2.1-checkout",
         "py -3 -m venv .venv",
         ".\\.venv\\Scripts\\Activate.ps1"
       ]
     },
-    "mcp_source_checkout": {
-      "description": "Install from your local v0.2.1 source checkout with optional MCP gateway extras (run inside the activated .venv).",
+    "pypi_mcp": {
+      "description": "Install BrapAI from PyPI with optional MCP gateway extras (run inside the activated .venv).",
       "commands": [
-        "python -m pip install -e \".[mcp]\"",
+        "python -m pip install \"brapai[mcp]\"",
         "brapai check",
         "brapai check --redact-paths",
         "brapai check --report diagnostics.json",
         "brapai setup --host codex --project ."
       ]
     },
-    "python_source_checkout": {
-      "description": "Install the core Python runtime from your local v0.2.1 source checkout (run inside the activated .venv).",
+    "pypi_core": {
+      "description": "Install the core Python runtime from PyPI (run inside the activated .venv).",
       "commands": [
-        "python -m pip install -e .",
+        "python -m pip install brapai",
         "brapai demo --no-color"
       ]
     },

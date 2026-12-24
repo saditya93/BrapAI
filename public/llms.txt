@@ -1,18 +1,17 @@
 # BrapAI
 
-> Open-source Python runtime and local MCP gateway for AI tools. Version v0.2.1 is an unreleased developer preview licensed under Apache 2.0.
+> Open-source Python runtime and local MCP gateway for AI tools. Version v0.2.1 is published on PyPI under Apache 2.0.
 
 BrapAI helps developers check tool actions, review approval decisions, keep a local execution history, and inspect recovery options for interrupted work. It runs locally on Python >=3.10 and integrates through Python SDK decorators or a local Model Context Protocol (MCP) gateway.
 
-## Quick Install (v0.2.1 Local Source Checkout)
+## Quick Install (PyPI v0.2.1)
 
-v0.2.1 is an unreleased developer preview. The public GitHub repository (`https://github.com/BrapAi/brapai`) currently ships **v0.1.1**, not v0.2.1. From your local **v0.2.1 source checkout** directory:
+Install BrapAI from PyPI inside an isolated Python >=3.10 virtual environment:
 
 ```bash
-cd /path/to/brapai-v0.2.1-checkout
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[mcp]"
+python -m pip install "brapai[mcp]"
 brapai check
 brapai setup --host codex --project .
 ```
@@ -21,7 +20,7 @@ Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use o
 
 ## Scope & Accurate Boundaries
 
-- Status: v0.2.1 unreleased developer preview (public GitHub default branch currently serves v0.1.1).
+- Status: v0.2.1 published on PyPI.
 - License: Apache 2.0.
 - Python requirement: >=3.10.
 - Dependency groups: dev, mcp, models.
@@ -31,11 +30,16 @@ Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use o
 
 - [Documentation](/docs): Installation, Python SDK, MCP setup, CLI commands, and local history.
 - [Integrations](/integrations): Supported coding hosts and Python agent frameworks with clear verification tiers.
+- [Pricing](/pricing): Open-source runtime licensing and early access waitlist information.
 - [Playground](/playground): Interactive local simulation demonstrating inspection, approval, recovery, and blocked actions.
 - [Changelog](/changelog): Public release history for v0.2.1, v0.2.0, and v0.1.1.
 - [Security](/security): Permission model, local storage, privacy, and explicit limitations.
+- [Privacy](/privacy): Privacy policy for the website and local runtime.
+- [Terms](/terms): Terms of service for the website and open-source software.
+- [About](/about): Project overview and open-source focus.
+- [Contact](/contact): Public repository issues and inquiries.
 - [Full Reference](/llms-full.txt): Consolidated plain-text documentation for agents and tools.
-- [Installation Metadata](/install.json): Machine-readable source installation steps.
+- [Installation Metadata](/install.json): Machine-readable PyPI installation steps.
 - [MCP Metadata](/mcp.json): Public MCP configuration guidance and permission notes.
 - [Software Metadata](/software.json): Structured package and version metadata.
-- [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository (currently serving v0.1.1).
+- [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository.

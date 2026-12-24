@@ -9,6 +9,7 @@ const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
 const NAV_LINKS = [
   { label: 'Documentation', to: '/docs' },
   { label: 'Integrations', to: '/integrations' },
+  { label: 'Pricing', to: '/pricing' },
 ];
 
 export function Header() {
@@ -43,12 +44,12 @@ export function Header() {
             className="group inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] whitespace-nowrap"
           >
             <span className="font-mono font-medium text-[var(--text-primary)]">
-              v0.2.1 · Preview
+              v0.2.1 · PyPI
             </span>
             <span aria-hidden="true" className="hidden text-[var(--border-strong)] sm:inline">
               |
             </span>
-            <span className="hidden sm:inline">Developer preview available from source</span>
+            <span className="hidden sm:inline">Now available on PyPI — pip install brapai</span>
             <ArrowRight
               className="h-3 w-3 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
               strokeWidth={1.5}
@@ -215,6 +216,7 @@ export function Header() {
                   { label: 'Home', to: '/' },
                   { label: 'Documentation', to: '/docs' },
                   { label: 'Integrations', to: '/integrations' },
+                  { label: 'Pricing', to: '/pricing' },
                   { label: 'Playground', to: '/playground' },
                   { label: 'Changelog', to: '/changelog' },
                   { label: 'Security', to: '/security' },

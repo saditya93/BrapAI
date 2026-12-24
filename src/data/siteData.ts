@@ -427,11 +427,11 @@ export const INSTALL_TABS: InstallTab[] = [
     label: 'MCP',
     filename: 'terminal',
     language: 'bash',
-    description: 'Install from the current source checkout with local MCP gateway dependencies.',
+    description: 'Install from PyPI with optional local MCP gateway dependencies.',
     code: {
-      unix: `python -m pip install -e ".[mcp]"
+      unix: `python -m pip install "brapai[mcp]"
 brapai setup --host codex --project .`,
-      windows: `py -m pip install -e ".[mcp]"
+      windows: `py -m pip install "brapai[mcp]"
 brapai setup --host codex --project .`,
     },
     note: 'Preview changes first. Pass --apply only after reviewing the proposed project-scoped config.',
@@ -530,21 +530,21 @@ export const DOC_PAGES: DocPageItem[] = [
     section: 'Getting started',
     title: 'Install BrapAI locally',
     shortTitle: 'Installation',
-    summary: 'Install the v0.2.1 developer preview from source on Python >=3.10.',
+    summary: 'Install BrapAI v0.2.1 from PyPI on Python >=3.10.',
     paragraphs: [
-      'BrapAI v0.2.1 is an unreleased developer preview licensed under Apache 2.0. Until a public release is published for a given package index target, install directly from a local source checkout.',
-      'Use the mcp optional extra when connecting to local MCP clients, or install the base package for direct Python SDK usage. Optional dependency groups in pyproject.toml include dev, mcp, and models.',
+      'BrapAI v0.2.1 is published on PyPI under Apache 2.0. Install it inside an isolated Python >=3.10 virtual environment.',
+      'Use the mcp optional extra when connecting to local MCP clients, or install the base brapai package for direct Python SDK usage. Optional dependency groups in pyproject.toml include dev, mcp, and models.',
       'Run brapai check after installation to verify your Python version and local SQLite support without changing workspace files. Use --redact-paths or --report diagnostics.json when sharing diagnostics.',
     ],
     code: {
       filename: 'setup',
       pythonLang: 'python',
       cliLang: 'bash',
-      cli: `python -m pip install -e ".[mcp]"
+      cli: `python -m pip install "brapai[mcp]"
 brapai check
 brapai check --redact-paths
 brapai check --report diagnostics.json`,
-      windowsCli: `py -m pip install -e ".[mcp]"
+      windowsCli: `py -m pip install "brapai[mcp]"
 brapai check
 brapai check --redact-paths
 brapai check --report diagnostics.json`,
@@ -737,8 +737,8 @@ export interface ChangelogRelease {
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
     version: 'v0.2.1',
-    label: 'Developer Preview · Unreleased',
-    status: 'Preview',
+    label: 'PyPI Release',
+    status: 'Latest',
     summary:
       'Refined project-scoped MCP onboarding with explicit dry-run previews, expanded direct tool-call checks across Python frameworks, and clearer documentation boundaries.',
     items: [

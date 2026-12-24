@@ -10,8 +10,7 @@ export function ChangelogPage() {
           Changelog
         </h1>
         <p className="mt-4 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-          Public version notes for BrapAI. Version v0.2.1 is currently an unreleased developer
-          preview available from source.
+          Public version notes for BrapAI. Version v0.2.1 is published on PyPI under Apache 2.0.
         </p>
       </div>
 

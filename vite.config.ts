@@ -35,11 +35,18 @@ const SPA_ROUTES: Array<{
       'Supported AI coding tools and Python agent frameworks with clear verification tiers.',
   },
   {
+    route: '/pricing',
+    priority: '0.8',
+    title: 'Pricing — BrapAI Open Source & Early Access',
+    description:
+      'Essential local protection is free and open source under Apache 2.0. Join the waitlist for future team updates.',
+  },
+  {
     route: '/playground',
     priority: '0.8',
-    title: 'Playground — BrapAI Local Simulation',
+    title: 'Playground — BrapAI Browser Simulation',
     description:
-      'Try deterministic BrapAI examples for project inspection, action review, recovery, and blocked policy decisions.',
+      'Try deterministic browser simulations for project inspection, invoice review, recovery, and blocked policy decisions.',
   },
   {
     route: '/changelog',
@@ -53,6 +60,33 @@ const SPA_ROUTES: Array<{
     title: 'Security — BrapAI Permissions, Privacy & Limitations',
     description:
       'Local storage model, explicit host consent, secret redaction, and clear runtime boundaries.',
+  },
+  {
+    route: '/privacy',
+    priority: '0.5',
+    title: 'Privacy Policy — BrapAI',
+    description:
+      'How the BrapAI website, browser simulations, waitlist form, and local Python runtime handle information.',
+  },
+  {
+    route: '/terms',
+    priority: '0.5',
+    title: 'Terms of Service — BrapAI',
+    description: 'Terms governing use of the BrapAI website and Apache 2.0 open-source software.',
+  },
+  {
+    route: '/about',
+    priority: '0.6',
+    title: 'About — BrapAI',
+    description:
+      'Wherever artificial intelligence takes action, BrapAI provides the infrastructure behind it.',
+  },
+  {
+    route: '/contact',
+    priority: '0.5',
+    title: 'Contact — BrapAI',
+    description:
+      'Reach BrapAI via GitHub Issues, review security documentation, or join the early access waitlist.',
   },
 ];
 
@@ -71,7 +105,12 @@ function resolveSiteUrl(): string {
   return DEFAULT_SITE_URL;
 }
 
-function injectRouteMeta(html: string, title: string, description: string): string {
+function injectRouteMeta(
+  html: string,
+  title: string,
+  description: string,
+  canonicalUrl: string
+): string {
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(
@@ -93,7 +132,8 @@ function injectRouteMeta(html: string, title: string, description: string): stri
     .replace(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
       `<meta name="twitter:description" content="${description}" />`
-    );
+    )
+    .replace('</head>', `    <link rel="canonical" href="${canonicalUrl}" />\n  </head>`);
 }
 
 export default defineConfig(() => {
@@ -141,11 +181,23 @@ export default defineConfig(() => {
 
           for (const item of SPA_ROUTES) {
             if (item.route === '/') {
+              const rootHtml = injectRouteMeta(
+                baseHtml,
+                item.title,
+                item.description,
+                `${siteUrl}/`
+              );
+              fs.writeFileSync(indexHtmlPath, rootHtml, 'utf8');
               continue;
             }
             const routeDir = path.join(distDir, item.route.replace(/^\/+/, ''));
             fs.mkdirSync(routeDir, {recursive: true});
-            const routeHtml = injectRouteMeta(baseHtml, item.title, item.description);
+            const routeHtml = injectRouteMeta(
+              baseHtml,
+              item.title,
+              item.description,
+              `${siteUrl}${item.route}`
+            );
             fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf8');
           }
 

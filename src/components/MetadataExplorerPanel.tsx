@@ -222,10 +222,20 @@ function FormattedPreview({ file, raw }: { file: MetadataFileSpec; raw: string }
     const data = JSON.parse(raw) as Record<string, any>;
 
     if (file.id === 'install') {
-      const cloneUnix: string[] = data.installation?.clone_and_venv?.unix ?? [];
-      const cloneWin: string[] = data.installation?.clone_and_venv?.windows_powershell ?? [];
-      const mcpCommands: string[] = data.installation?.mcp_source_checkout?.commands ?? [];
-      const pyCommands: string[] = data.installation?.python_source_checkout?.commands ?? [];
+      const cloneUnix: string[] =
+        data.installation?.virtual_env?.unix ?? data.installation?.clone_and_venv?.unix ?? [];
+      const cloneWin: string[] =
+        data.installation?.virtual_env?.windows_powershell ??
+        data.installation?.clone_and_venv?.windows_powershell ??
+        [];
+      const mcpCommands: string[] =
+        data.installation?.pypi_mcp?.commands ??
+        data.installation?.mcp_source_checkout?.commands ??
+        [];
+      const pyCommands: string[] =
+        data.installation?.pypi_core?.commands ??
+        data.installation?.python_source_checkout?.commands ??
+        [];
       const applyCmd: string = data.installation?.apply_host_setup?.command ?? '';
 
       return (
@@ -253,31 +263,31 @@ function FormattedPreview({ file, raw }: { file: MetadataFileSpec; raw: string }
           {cloneUnix.length > 0 && (
             <div className="space-y-2.5">
               <div className="text-xs font-medium text-[var(--text-secondary)]">
-                Clone &amp; virtual environment (macOS / Linux)
+                Virtual environment (macOS / Linux)
               </div>
-              <CodeBlock code={cloneUnix.join('\n')} language="bash" filename="clone-unix.sh" />
+              <CodeBlock code={cloneUnix.join('\n')} language="bash" filename="venv-unix.sh" />
             </div>
           )}
 
           {cloneWin.length > 0 && (
             <div className="space-y-2.5">
               <div className="text-xs font-medium text-[var(--text-secondary)]">
-                Clone &amp; virtual environment (Windows PowerShell)
+                Virtual environment (Windows PowerShell)
               </div>
-              <CodeBlock code={cloneWin.join('\n')} language="bash" filename="clone-win.ps1" />
+              <CodeBlock code={cloneWin.join('\n')} language="bash" filename="venv-win.ps1" />
             </div>
           )}
 
           <div className="space-y-2.5">
             <div className="text-xs font-medium text-[var(--text-secondary)]">
-              MCP source checkout commands
+              PyPI install with MCP extra
             </div>
             <CodeBlock code={mcpCommands.join('\n')} language="bash" filename="mcp-install.sh" />
           </div>
 
           <div className="space-y-2.5">
             <div className="text-xs font-medium text-[var(--text-secondary)]">
-              Core Python checkout commands
+              Core Python package (PyPI)
             </div>
             <CodeBlock code={pyCommands.join('\n')} language="bash" filename="python-install.sh" />
           </div>

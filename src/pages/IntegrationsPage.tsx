@@ -170,7 +170,7 @@ export function IntegrationsPage() {
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <div className="text-xs font-medium text-[var(--text-secondary)]">
-            Integrations · v0.2.1 preview
+            Integrations · v0.2.1
           </div>
           <h1 className="mt-3 text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
             Works alongside your AI tools.
