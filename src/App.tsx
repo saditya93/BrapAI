@@ -37,6 +37,9 @@ const AboutPage = lazy(() =>
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((mod) => ({ default: mod.ContactPage }))
 );
+const SupportPage = lazy(() =>
+  import('./pages/SupportPage').then((mod) => ({ default: mod.SupportPage }))
+);
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/': {
@@ -90,7 +93,12 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/contact': {
     title: 'Contact — BrapAI',
     description:
-      'Reach BrapAI via GitHub Issues, review security documentation, or join the early access waitlist.',
+      'Reach BrapAI via email, Support, GitHub Issues, or the early access waitlist.',
+  },
+  '/support': {
+    title: 'Support — BrapAI v0.2.1',
+    description:
+      'Get help with BrapAI v0.2.1 installation, local MCP setup, safe diagnostics, and privacy requests.',
   },
 };
 
@@ -163,6 +171,7 @@ export default function App() {
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
+                  <Route path="/support" element={<SupportPage />} />
 
                   {/* Clean redirects for legacy routes */}
                   <Route path="/product" element={<Navigate to="/" replace />} />

@@ -404,6 +404,7 @@ async function startServer(): Promise<void> {
       '/terms',
       '/about',
       '/contact',
+      '/support',
     ]);
 
     app.get('*', async (req, res) => {

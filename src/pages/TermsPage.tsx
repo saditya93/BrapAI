@@ -43,7 +43,7 @@ const TERMS_SECTIONS: LegalSection[] = [
     id: 'contact-and-changes',
     heading: '6. Contact and changes',
     paragraphs: [
-      'Questions regarding these terms or open-source licensing can be directed to the BrapAI maintainers via the GitHub repository (https://github.com/BrapAi/brapai/issues) or the Contact page below.',
+      'Questions regarding these terms or open-source licensing can be emailed to adityaaconnecti@gmail.com or directed to the BrapAI maintainers via GitHub (https://github.com/BrapAi/brapai/issues) or the Support page below.',
       'These terms may be updated as the project and website evolve. Continued use of this website or software indicates acceptance of the updated terms.',
     ],
   },

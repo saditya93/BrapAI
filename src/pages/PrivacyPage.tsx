@@ -52,7 +52,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     heading: '6. Retention and deletion requests',
     paragraphs: [
       'Waitlist entries are retained only while early access communications are active, until the waitlist closes, or until you request deletion. Local SQLite execution history stays solely on your machine until you delete or rotate it.',
-      'To request access, correction, or deletion of a waitlist submission, contact the maintainers through the public Contact page or GitHub repository (github.com/BrapAi/brapai). Please avoid posting your email address publicly in an issue; reference the approximate submission date and maintainers will coordinate private verification before removing the record.',
+      'To request access, correction, or deletion of a waitlist submission, email adityaaconnecti@gmail.com (referencing the email address or approximate submission date) or contact the maintainers via the Support page. Please avoid posting your email address publicly in a GitHub issue.',
     ],
   },
   {
@@ -67,7 +67,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'contact-and-updates',
     heading: '8. Contact and updates',
     paragraphs: [
-      'For privacy questions or removal requests, reach the BrapAI maintainers via the GitHub repository (https://github.com/BrapAi/brapai/issues) or the Contact page below.',
+      'For privacy questions, security concerns, or data removal requests, email adityaaconnecti@gmail.com, visit the Support page, or open a non-sensitive issue on GitHub (https://github.com/BrapAi/brapai/issues).',
       'This policy may be updated to reflect accurate data handling practices as the website and software evolve.',
     ],
   },

@@ -38,6 +38,7 @@ Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use o
 - [Terms](/terms): Terms of service for the website and open-source software.
 - [About](/about): Project overview and open-source focus.
 - [Contact](/contact): Public repository issues and inquiries.
+- [Support](/support): Troubleshooting, redacted diagnostics, FAQ, and email support (`adityaaconnecti@gmail.com`).
 - [Full Reference](/llms-full.txt): Consolidated plain-text documentation for agents and tools.
 - [Installation Metadata](/install.json): Machine-readable PyPI installation steps.
 - [MCP Metadata](/mcp.json): Public MCP configuration guidance and permission notes.

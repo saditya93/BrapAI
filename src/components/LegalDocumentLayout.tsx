@@ -149,9 +149,18 @@ export function LegalDocumentLayout({
             <Link to="/security" className="hover:text-[var(--text-primary)] transition-colors">
               Security
             </Link>
+            <Link to="/support" className="hover:text-[var(--text-primary)] transition-colors">
+              Support
+            </Link>
             <Link to="/contact" className="hover:text-[var(--text-primary)] transition-colors">
               Contact
             </Link>
+            <a
+              href="mailto:adityaaconnecti@gmail.com"
+              className="hover:text-[var(--text-primary)] transition-colors"
+            >
+              adityaaconnecti@gmail.com
+            </a>
             <a
               href="https://github.com/BrapAi/brapai/issues"
               target="_blank"

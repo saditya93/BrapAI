@@ -19,6 +19,42 @@ export function ContactPage() {
           <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Email &amp; privacy requests
+              </h2>
+              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                Direct email for support, general inquiries, and waitlist deletion requests.
+              </p>
+            </div>
+            <a
+              href="mailto:adityaaconnecti@gmail.com"
+              className="inline-flex items-center gap-1 font-mono text-[13px] font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
+            >
+              <span>adityaaconnecti@gmail.com</span>
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
+            </a>
+          </div>
+
+          <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Support &amp; troubleshooting
+              </h2>
+              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                Installation checks, redacted diagnostics, and answers to common questions.
+              </p>
+            </div>
+            <Link
+              to="/support"
+              className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 whitespace-nowrap shrink-0"
+            >
+              <span>Support page</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+            </Link>
+          </div>
+
+          <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
                 Issues &amp; feedback
               </h2>
               <p className="mt-1 text-[13px] text-[var(--text-secondary)]">

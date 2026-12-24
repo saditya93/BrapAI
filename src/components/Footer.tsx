@@ -72,6 +72,9 @@ export function Footer() {
               <Link to="/about" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 About
               </Link>
+              <Link to="/support" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Support
+              </Link>
               <Link to="/contact" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Contact
               </Link>
