@@ -247,7 +247,7 @@ export function HomePage() {
       {/* Stage 2: Full-Size Unclipped Interactive Hero Section */}
       <section
         ref={heroRef}
-        className={`relative flex w-full scroll-mt-16 flex-col items-center justify-center px-5 py-24 sm:px-8 sm:py-32 ${
+        className={`relative flex w-full scroll-mt-16 flex-col items-center justify-center px-5 py-28 sm:px-8 sm:py-40 lg:py-44 ${
           shouldRenderIntro
             ? 'min-h-[calc(100svh-64px)] border-t border-[var(--border-hairline)]'
             : 'min-h-[calc(100svh-100px)]'
@@ -265,22 +265,12 @@ export function HomePage() {
             <br />a safer way to act.
           </motion.h1>
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-6 max-w-[50ch] text-[16px] leading-[1.6] text-[var(--text-secondary)] sm:text-[19px]"
-          >
-            Check tool calls, review execution history and recover interrupted workflows locally.
-          </motion.p>
-
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.985 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.6, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-12 w-full"
+            transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-14 w-full sm:mt-16"
           >
             <InteractivePromptPlayground mode="hero" />
           </motion.div>
@@ -289,8 +279,8 @@ export function HomePage() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-11 flex flex-wrap items-center justify-center gap-7 text-sm"
+            transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-14 flex flex-wrap items-center justify-center gap-8 text-sm"
           >
             <a
               href="#get-started"
@@ -326,8 +316,8 @@ export function HomePage() {
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.45, delay: 0.28 }}
-            className="mt-12 text-xs text-[var(--text-secondary)]"
+            transition={{ duration: 0.45, delay: 0.26 }}
+            className="mt-16 text-xs text-[var(--text-secondary)]"
           >
             Open source · Apache 2.0
           </motion.div>
@@ -336,8 +326,8 @@ export function HomePage() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.55, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full flex justify-center"
+            transition={{ duration: 0.55, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-6 flex w-full justify-center"
           >
             <SupportedLogoMarquee />
           </motion.div>
