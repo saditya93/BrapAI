@@ -525,7 +525,7 @@ brapai setup --host codex --project .
 # Apply only after reviewing the generated output
 brapai setup --host codex --project . --apply`,
     },
-    note: 'BrapAI never writes client configuration files silently or installs itself automatically.',
+    note: '',
   },
   {
     id: 'cli',
