@@ -4,8 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-const DEFAULT_SITE_URL =
-  'https://ais-pre-aokc2jk2asvmid5sk3l6z7-627920025381.asia-southeast1.run.app';
+import { SITE_ORIGIN } from './src/data/siteOrigin.ts';
 
 const SPA_ROUTES: Array<{
   route: string;
@@ -97,21 +96,6 @@ const SPA_ROUTES: Array<{
   },
 ];
 
-function resolveSiteUrl(): string {
-  const candidates = [
-    process.env.SITE_URL,
-    process.env.VITE_SITE_URL,
-    process.env.APP_URL,
-  ];
-  for (const raw of candidates) {
-    const trimmed = raw?.trim();
-    if (trimmed && /^https?:\/\//i.test(trimmed) && !trimmed.includes('MY_APP_URL')) {
-      return trimmed.replace(/\/+$/, '');
-    }
-  }
-  return DEFAULT_SITE_URL;
-}
-
 function injectRouteMeta(
   html: string,
   title: string,
@@ -166,7 +150,7 @@ export default defineConfig(() => {
           }
         },
       },
-      // Generates route-level index.html entry points, 404.html SPA fallback,
+      // Generates route-level index.html entry points and discovery files,
       // and absolute-URL sitemap.xml / robots.txt so direct requests to /docs,
       // /integrations, /playground, /changelog, and /security return 200 on
       // any static host without relying on server-specific rewrite rules.
@@ -184,7 +168,7 @@ export default defineConfig(() => {
           }
 
           const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
-          const siteUrl = resolveSiteUrl();
+          const siteUrl = SITE_ORIGIN;
 
           for (const item of SPA_ROUTES) {
             if (item.route === '/') {
@@ -208,8 +192,7 @@ export default defineConfig(() => {
             fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf8');
           }
 
-          // Fallback for GitHub Pages and static hosts that serve 404.html
-          fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf8');
+          // Vite copies the dedicated, non-SPA public/404.html into dist.
 
           const sitemapEntries = SPA_ROUTES.map(
             (item) =>
