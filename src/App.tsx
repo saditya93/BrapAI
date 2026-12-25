@@ -6,6 +6,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CookieConsent } from './components/CookieConsent';
 import { HomePage } from './pages/HomePage';
+import { SITE_ORIGIN } from './data/siteOrigin';
 
 const DocsPage = lazy(() =>
   import('./pages/DocsPage').then((mod) => ({ default: mod.DocsPage }))
@@ -124,7 +125,7 @@ function ScrollAndMetaManager() {
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', meta.description);
 
-    const canonicalHref = `${window.location.origin}${pathname === '/' ? '/' : pathname}`;
+    const canonicalHref = `${SITE_ORIGIN}${pathname === '/' ? '/' : pathname}`;
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement('link');

@@ -1,8 +1,71 @@
 {
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/product",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/architecture",
+      "destination": "/docs",
+      "permanent": true
+    },
+    {
+      "source": "/developers",
+      "destination": "/docs",
+      "permanent": true
+    },
+    {
+      "source": "/benchmarks",
+      "destination": "/security",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|llms\\.txt|llms-full\\.txt|install\\.json|mcp\\.json|software\\.json|sitemap\\.xml|robots\\.txt).*)",
-      "destination": "/index.html"
+      "source": "/docs",
+      "destination": "/docs/index.html"
+    },
+    {
+      "source": "/integrations",
+      "destination": "/integrations/index.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing/index.html"
+    },
+    {
+      "source": "/playground",
+      "destination": "/playground/index.html"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/changelog/index.html"
+    },
+    {
+      "source": "/security",
+      "destination": "/security/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/support/index.html"
     }
   ]
 }
