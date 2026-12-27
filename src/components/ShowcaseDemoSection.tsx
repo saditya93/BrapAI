@@ -313,12 +313,9 @@ export function ShowcaseDemoSection({
         {!compactHeader && (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="text-xs font-medium text-[var(--text-secondary)]">
-                Interactive preview · Browser simulation
-              </div>
               <h2
                 id="showcase-heading"
-                className="mt-2 text-[clamp(1.75rem,3.2vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.03em] text-[var(--text-primary)]"
+                className="text-[clamp(1.75rem,3.2vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.03em] text-[var(--text-primary)]"
               >
                 Watch every tool call before it runs.
               </h2>
@@ -353,38 +350,38 @@ export function ShowcaseDemoSection({
           />
 
           {/* Floating BrapAI Workspace Window */}
-          <div className="relative z-10 overflow-hidden rounded-[16px] border border-black/10 bg-[#ffffff] text-[#111111] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.35)] dark:border-white/12 dark:bg-[#0f0f0f] dark:text-[#fafafa] dark:shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)]">
+          <div className="relative z-10 overflow-hidden rounded-[16px] border border-black/12 bg-[#ffffff] text-[#0a0a0a] antialiased shadow-[0_28px_80px_-20px_rgba(0,0,0,0.35)] dark:border-white/14 dark:bg-[#0d0d0d] dark:text-[#fafafa] dark:shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)]">
             {/* Minimal single-row window title bar */}
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#f7f7f7] px-4 py-2.5 dark:bg-[#141414]">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#f4f4f5] px-4 py-2.5 dark:bg-[#141414]">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/18" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/18" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/18" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-black/20 dark:bg-white/22" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-black/20 dark:bg-white/22" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-black/20 dark:bg-white/22" />
                 </div>
-                <span className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
+                <span className="truncate font-mono text-[11.5px] font-medium text-[#27272a] dark:text-[#e4e4e7]">
                   brapai — project-review / {scenario.fileName}
                 </span>
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden text-[11px] text-[var(--text-secondary)] sm:inline whitespace-nowrap">
+                <span className="hidden text-[11px] font-medium text-[#52525b] dark:text-[#b4b4bc] sm:inline whitespace-nowrap">
                   Browser simulation
                 </span>
                 <button
                   type="button"
                   onClick={handleTogglePlay}
                   aria-label={isPlaying ? 'Pause automatic rotation' : 'Play automatic rotation'}
-                  className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/8 cursor-pointer whitespace-nowrap"
+                  className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#3f3f46] transition-colors hover:bg-black/6 hover:text-[#0a0a0a] dark:text-[#d4d4d8] dark:hover:bg-white/10 dark:hover:text-[#ffffff] cursor-pointer whitespace-nowrap"
                 >
                   {isPlaying ? (
                     <>
-                      <Pause className="h-3 w-3" strokeWidth={1.75} />
+                      <Pause className="h-3 w-3" strokeWidth={1.8} />
                       <span className="hidden sm:inline">Pause</span>
                     </>
                   ) : (
                     <>
-                      <Play className="h-3 w-3" strokeWidth={1.75} />
+                      <Play className="h-3 w-3" strokeWidth={1.8} />
                       <span className="hidden sm:inline">Auto</span>
                     </>
                   )}
@@ -401,7 +398,7 @@ export function ShowcaseDemoSection({
               >
                 <div className="space-y-4">
                   <div>
-                    <div className="px-2 pb-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                    <div className="px-2 pb-1.5 text-[11px] font-semibold tracking-[0.01em] text-[#52525b] dark:text-[#a1a1aa]">
                       Needs review
                     </div>
                     <div className="space-y-0.5">
@@ -414,15 +411,21 @@ export function ShowcaseDemoSection({
                             onClick={() => selectScenario(item.id, true)}
                             className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 cursor-pointer ${
                               active
-                                ? 'bg-black/[0.06] text-[var(--text-primary)] dark:bg-white/[0.09]'
-                                : 'text-[var(--text-secondary)] hover:bg-black/[0.03] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.04]'
+                                ? 'bg-black/[0.07] text-[#0a0a0a] dark:bg-white/[0.11] dark:text-[#ffffff]'
+                                : 'text-[#27272a] hover:bg-black/[0.04] hover:text-[#0a0a0a] dark:text-[#d4d4d8] dark:hover:bg-white/[0.06] dark:hover:text-[#ffffff]'
                             }`}
                           >
                             <div className="min-w-0">
-                              <div className="truncate text-[12px] font-medium leading-snug">
+                              <div className="truncate text-[12.5px] font-medium leading-snug">
                                 {item.sidebarTitle}
                               </div>
-                              <div className="mt-0.5 truncate font-mono text-[10px] opacity-80">
+                              <div
+                                className={`mt-0.5 truncate font-mono text-[11px] ${
+                                  active
+                                    ? 'text-[#3f3f46] dark:text-[#d4d4d8]'
+                                    : 'text-[#52525b] dark:text-[#a1a1aa]'
+                                }`}
+                              >
                                 {item.id === 'invoice' && invoiceDecision !== 'pending'
                                   ? `${invoiceDecision} (sim)`
                                   : item.id === 'resume'
@@ -432,8 +435,8 @@ export function ShowcaseDemoSection({
                             </div>
                             {active && (
                               <ChevronRight
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-60"
-                                strokeWidth={1.6}
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3f3f46] dark:text-[#d4d4d8]"
+                                strokeWidth={1.8}
                               />
                             )}
                           </button>
@@ -443,7 +446,7 @@ export function ShowcaseDemoSection({
                   </div>
 
                   <div>
-                    <div className="px-2 pb-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                    <div className="px-2 pb-1.5 text-[11px] font-semibold tracking-[0.01em] text-[#52525b] dark:text-[#a1a1aa]">
                       Completed
                     </div>
                     <div className="space-y-0.5">
@@ -456,22 +459,28 @@ export function ShowcaseDemoSection({
                             onClick={() => selectScenario(item.id, true)}
                             className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 cursor-pointer ${
                               active
-                                ? 'bg-black/[0.06] text-[var(--text-primary)] dark:bg-white/[0.09]'
-                                : 'text-[var(--text-secondary)] hover:bg-black/[0.03] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.04]'
+                                ? 'bg-black/[0.07] text-[#0a0a0a] dark:bg-white/[0.11] dark:text-[#ffffff]'
+                                : 'text-[#27272a] hover:bg-black/[0.04] hover:text-[#0a0a0a] dark:text-[#d4d4d8] dark:hover:bg-white/[0.06] dark:hover:text-[#ffffff]'
                             }`}
                           >
                             <div className="min-w-0">
-                              <div className="truncate text-[12px] font-medium leading-snug">
+                              <div className="truncate text-[12.5px] font-medium leading-snug">
                                 {item.sidebarTitle}
                               </div>
-                              <div className="mt-0.5 truncate font-mono text-[10px] opacity-80">
+                              <div
+                                className={`mt-0.5 truncate font-mono text-[11px] ${
+                                  active
+                                    ? 'text-[#3f3f46] dark:text-[#d4d4d8]'
+                                    : 'text-[#52525b] dark:text-[#a1a1aa]'
+                                }`}
+                              >
                                 {item.sidebarMeta}
                               </div>
                             </div>
                             {active && (
                               <ChevronRight
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-60"
-                                strokeWidth={1.6}
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3f3f46] dark:text-[#d4d4d8]"
+                                strokeWidth={1.8}
                               />
                             )}
                           </button>
@@ -495,31 +504,31 @@ export function ShowcaseDemoSection({
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-2.5">
-                        <span className="truncate font-mono text-[11px] font-medium text-[var(--text-primary)]">
+                        <span className="truncate font-mono text-[12px] font-semibold text-[#0a0a0a] dark:text-[#ffffff]">
                           {scenario.fileName}
                         </span>
-                        <span className="font-mono text-[10px] text-[var(--text-secondary)] whitespace-nowrap shrink-0">
+                        <span className="font-mono text-[11px] font-medium text-[#52525b] dark:text-[#b4b4bc] whitespace-nowrap shrink-0">
                           {scenario.toolName}
                         </span>
                       </div>
 
-                      <div className="overflow-x-auto px-2 py-4 font-mono text-[12px] leading-[1.75]">
+                      <div className="overflow-x-auto px-2 py-4 font-mono text-[12.5px] leading-[1.8]">
                         {scenario.codeLines.map((line) => {
                           const rowClass =
                             line.tone === 'blocked'
-                              ? 'bg-black/[0.06] text-[#111111] dark:bg-white/[0.09] dark:text-[#fafafa]'
+                              ? 'bg-black/[0.07] font-medium text-[#0a0a0a] dark:bg-white/[0.11] dark:text-[#ffffff]'
                               : line.tone === 'checked'
-                                ? 'bg-black/[0.03] text-[#111111] dark:bg-white/[0.05] dark:text-[#fafafa]'
+                                ? 'bg-black/[0.04] font-medium text-[#0a0a0a] dark:bg-white/[0.07] dark:text-[#ffffff]'
                                 : line.tone === 'added'
-                                  ? 'text-[#111111] dark:text-[#fafafa]'
-                                  : 'text-[#555555] dark:text-[#a8a8a8]';
+                                  ? 'font-medium text-[#0a0a0a] dark:text-[#ffffff]'
+                                  : 'text-[#3f3f46] dark:text-[#d4d4d8]';
 
                           return (
                             <div
                               key={`${scenario.id}-${line.no}`}
                               className={`flex items-baseline gap-4 rounded px-2 ${rowClass}`}
                             >
-                              <span className="w-6 shrink-0 select-none text-right text-[10px] text-[#888888] tabular-nums dark:text-[#666666]">
+                              <span className="w-6 shrink-0 select-none text-right text-[11px] font-normal text-[#71717a] tabular-nums dark:text-[#8e8e98]">
                                 {line.no}
                               </span>
                               <span className="whitespace-pre">{line.text || ' '}</span>
@@ -530,24 +539,28 @@ export function ShowcaseDemoSection({
                     </div>
 
                     {/* Bottom 3-part narrative strip */}
-                    <div className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] bg-[#fafafa] px-4 py-3 text-[11px] dark:bg-[#121212]">
+                    <div className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] bg-[#f9f9fa] px-4 py-3 text-[12px] leading-[1.55] dark:bg-[#121212]">
                       <div className="flex gap-3 py-1.5">
-                        <span className="w-16 shrink-0 font-medium text-[var(--text-secondary)]">
+                        <span className="w-16 shrink-0 font-medium text-[#52525b] dark:text-[#a1a1aa]">
                           Happened
                         </span>
-                        <span className="text-[var(--text-primary)]">{scenario.whatHappened}</span>
+                        <span className="text-[#0a0a0a] dark:text-[#f4f4f5]">
+                          {scenario.whatHappened}
+                        </span>
                       </div>
                       <div className="flex gap-3 py-1.5">
-                        <span className="w-16 shrink-0 font-medium text-[var(--text-secondary)]">
+                        <span className="w-16 shrink-0 font-medium text-[#52525b] dark:text-[#a1a1aa]">
                           Checked
                         </span>
-                        <span className="text-[var(--text-primary)]">{scenario.whatChecked}</span>
+                        <span className="text-[#0a0a0a] dark:text-[#f4f4f5]">
+                          {scenario.whatChecked}
+                        </span>
                       </div>
                       <div className="flex gap-3 py-1.5">
-                        <span className="w-16 shrink-0 font-medium text-[var(--text-secondary)]">
+                        <span className="w-16 shrink-0 font-medium text-[#52525b] dark:text-[#a1a1aa]">
                           Outcome
                         </span>
-                        <span className="text-[var(--text-primary)]">{displayOutcome}</span>
+                        <span className="text-[#0a0a0a] dark:text-[#f4f4f5]">{displayOutcome}</span>
                       </div>
                     </div>
                   </motion.div>
@@ -566,28 +579,28 @@ export function ShowcaseDemoSection({
                     className="flex h-full flex-col justify-between gap-6"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                      <div className="flex items-center justify-between gap-2 text-[12px] font-medium text-[#52525b] dark:text-[#a1a1aa]">
                         <span>Decision</span>
-                        <span className="font-mono text-[11px] text-[var(--text-primary)]">
+                        <span className="font-mono text-[11.5px] font-medium text-[#0a0a0a] dark:text-[#ffffff]">
                           {displayVerdict}
                         </span>
                       </div>
 
-                      <h3 className="mt-2.5 text-[16px] font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+                      <h3 className="mt-2.5 text-[17px] font-semibold tracking-[-0.02em] text-[#0a0a0a] dark:text-[#ffffff]">
                         {scenario.sidebarTitle}
                       </h3>
-                      <p className="mt-1.5 text-[13px] leading-[1.55] text-[var(--text-secondary)]">
+                      <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#3f3f46] dark:text-[#d4d4d8]">
                         {scenario.summary}
                       </p>
 
-                      <dl className="mt-5 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-xs">
+                      <dl className="mt-5 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-[12.5px]">
                         {scenario.inspectorRows.map((row) => (
                           <div
                             key={row.label}
                             className="flex items-center justify-between gap-3 py-2.5"
                           >
-                            <dt className="text-[var(--text-secondary)]">{row.label}</dt>
-                            <dd className="truncate font-mono text-[var(--text-primary)] tabular-nums">
+                            <dt className="text-[#52525b] dark:text-[#a1a1aa]">{row.label}</dt>
+                            <dd className="truncate font-mono font-medium text-[#0a0a0a] tabular-nums dark:text-[#ffffff]">
                               {row.value}
                             </dd>
                           </div>
@@ -650,9 +663,9 @@ export function ShowcaseDemoSection({
 
                       {scenario.id === 'resume' && (
                         <div className="mt-5 space-y-2.5">
-                          <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
+                          <div className="flex items-center justify-between font-mono text-[11.5px] font-medium text-[#52525b] dark:text-[#a1a1aa]">
                             <span>Recovery progress</span>
-                            <span className="text-[var(--text-primary)] tabular-nums">
+                            <span className="text-[#0a0a0a] tabular-nums dark:text-[#ffffff]">
                               {resumeStep} / 40
                             </span>
                           </div>
@@ -699,18 +712,18 @@ export function ShowcaseDemoSection({
 
                     {/* Bottom CLI reference line & next action */}
                     <div className="space-y-2.5 border-t border-[var(--border-hairline)] pt-3.5">
-                      <div className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
+                      <div className="truncate font-mono text-[11.5px] font-medium text-[#3f3f46] dark:text-[#d4d4d8]">
                         $ {scenario.cliPreview}
                       </div>
                       <button
                         type="button"
                         onClick={handleNextScenario}
-                        className="group inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] transition-opacity hover:opacity-70 cursor-pointer"
+                        className="group inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0a0a0a] transition-opacity hover:opacity-70 dark:text-[#ffffff] cursor-pointer"
                       >
                         <span>Next scenario</span>
                         <ArrowRight
                           className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                          strokeWidth={1.6}
+                          strokeWidth={1.8}
                         />
                       </button>
                     </div>

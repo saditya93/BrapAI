@@ -60,12 +60,9 @@ export function ValidationSection() {
       <div className="mx-auto max-w-[1160px] px-5 py-24 sm:px-8 sm:py-28">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="text-xs font-medium text-[var(--text-secondary)]">
-              Technical validation · Windows development environment
-            </div>
             <h2
               id="validation-heading"
-              className="mt-2 text-[clamp(1.65rem,2.8vw,2.25rem)] leading-[1.12] font-medium tracking-[-0.03em] text-[var(--text-primary)]"
+              className="text-[clamp(1.65rem,2.8vw,2.25rem)] leading-[1.12] font-medium tracking-[-0.03em] text-[var(--text-primary)]"
             >
               Verified in local development runs.
             </h2>

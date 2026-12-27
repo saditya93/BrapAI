@@ -18,6 +18,7 @@ import { SupportedLogoMarquee } from '../components/SupportedLogoMarquee';
 import { ValidationSection } from '../components/ValidationSection';
 import { WaitlistSection } from '../components/WaitlistSection';
 import { ShowcaseDemoSection } from '../components/ShowcaseDemoSection';
+import { WorkflowShowcaseSection } from '../components/WorkflowShowcaseSection';
 import spaceBackdropImg from '../assets/images/brapai_space_backdrop_1798088366691.jpg';
 
 const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
@@ -336,6 +337,9 @@ export function HomePage() {
 
       {/* Stage 3: Cursor-inspired interactive workspace demo window */}
       <ShowcaseDemoSection />
+
+      {/* Stage 4: Devin.ai-inspired 4-stage interactive workflow demo with editorial photography */}
+      <WorkflowShowcaseSection />
 
       {/* Section A — See what happened */}
       <HistoryTimelineSection />

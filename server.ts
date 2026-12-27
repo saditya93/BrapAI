@@ -11,6 +11,49 @@ const DATA_DIR = path.resolve(process.cwd(), '.data');
 const WAITLIST_FILE = path.join(DATA_DIR, 'waitlist.json');
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
+// Server-only private Google Sheet webhook (never prefixed with VITE_, never sent to the browser).
+function getSheetWebhookUrl(): string | null {
+  const raw = process.env.WAITLIST_SHEET_WEBHOOK_URL?.trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function syncEntryToPrivateSheet(entry: WaitlistEntry, position: number): Promise<void> {
+  const webhookUrl = getSheetWebhookUrl();
+  if (!webhookUrl) return;
+
+  const secret = process.env.WAITLIST_SHEET_SECRET?.trim() || undefined;
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(secret ? { 'X-Waitlist-Secret': secret } : {}),
+      },
+      body: JSON.stringify({
+        secret,
+        id: entry.id,
+        email: entry.email,
+        role: entry.role,
+        position,
+        referralCode: entry.referralCode,
+        referredBy: entry.referredBy,
+        createdAt: entry.createdAt,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // Keep signup successful even if optional downstream sheet sync times out.
+    // Never log webhook URLs, secrets, or submitted email addresses.
+    console.warn('Waitlist sheet sync skipped or timed out.');
+  }
+}
+
 const EMAIL_RE = /^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[^\s@<>(),;:"[\]\\]{2,}$/;
 
 const ALLOWED_ROLES = new Set(['Personal', 'Creator', 'Business']);
@@ -287,6 +330,7 @@ async function startServer(): Promise<void> {
 
         return {
           status: 'created' as const,
+          entry,
           pass: buildPass(entries, entry),
         };
       });
@@ -298,6 +342,10 @@ async function startServer(): Promise<void> {
         });
         return;
       }
+
+      // Forward server-side to private Google Sheet webhook if configured via env var.
+      // Runs outside the file write lock and never exposes the Sheet URL to the client.
+      void syncEntryToPrivateSheet(result.entry, result.pass.position);
 
       res.status(201).json({
         ok: true,
