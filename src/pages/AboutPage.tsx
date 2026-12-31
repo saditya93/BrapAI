@@ -39,6 +39,15 @@ export function AboutPage() {
             <span>Explore GitHub</span>
             <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
           </a>
+          <a
+            href="https://www.linkedin.com/in/s-prudhvi-aditya/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-1 rounded-full border border-[var(--border-hairline)] px-5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            <span>Founder on LinkedIn</span>
+            <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
+          </a>
         </div>
       </div>
     </div>

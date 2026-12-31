@@ -9,6 +9,7 @@ const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
 const NAV_LINKS = [
   { label: 'Documentation', to: '/docs' },
   { label: 'Integrations', to: '/integrations' },
+  { label: 'Blog', to: '/blog' },
   { label: 'Pricing', to: '/pricing' },
 ];
 
@@ -91,7 +92,8 @@ export function Header() {
             className="hidden md:flex items-center justify-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-secondary)]/70 p-1"
           >
             {NAV_LINKS.map((link) => {
-              const active = pathname === link.to;
+              const active =
+                pathname === link.to || (link.to === '/blog' && pathname.startsWith('/blog/'));
               return (
                 <Link
                   key={link.to}
@@ -216,6 +218,7 @@ export function Header() {
                   { label: 'Home', to: '/' },
                   { label: 'Documentation', to: '/docs' },
                   { label: 'Integrations', to: '/integrations' },
+                  { label: 'Blog', to: '/blog' },
                   { label: 'Pricing', to: '/pricing' },
                   { label: 'Playground', to: '/playground' },
                   { label: 'Changelog', to: '/changelog' },

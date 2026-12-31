@@ -41,6 +41,17 @@ const ContactPage = lazy(() =>
 const SupportPage = lazy(() =>
   import('./pages/SupportPage').then((mod) => ({ default: mod.SupportPage }))
 );
+const InvestorsPage = lazy(() =>
+  import('./pages/InvestorsPage').then((mod) => ({ default: mod.InvestorsPage }))
+);
+const BlogPage = lazy(() =>
+  import('./pages/BlogPage').then((mod) => ({ default: mod.BlogPage }))
+);
+const BlogPostMissingReceiptPage = lazy(() =>
+  import('./pages/BlogPostMissingReceiptPage').then((mod) => ({
+    default: mod.BlogPostMissingReceiptPage,
+  }))
+);
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/': {
@@ -101,6 +112,21 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     description:
       'Get help with BrapAI v0.2.1 installation, local MCP setup, safe diagnostics, and privacy requests.',
   },
+  '/investors': {
+    title: 'Investor Brief — BrapAI',
+    description:
+      'Private pre-seed investor brief for BrapAI — an open-source Python execution and recovery layer.',
+  },
+  '/blog': {
+    title: 'The Agent Files — BrapAI Blog',
+    description:
+      'Engineering dispatches on AI agent crash recovery, uncertain writes, MCP policy controls, and reproducible local demos.',
+  },
+  '/blog/the-missing-receipt': {
+    title: 'AI Agent Crash Recovery: The Missing Receipt | BrapAI',
+    description:
+      "What happens when an AI agent loses the response to its last action? Explore uncertain writes, crash recovery and BrapAI's reproducible Python demo.",
+  },
 };
 
 function ScrollAndMetaManager() {
@@ -133,6 +159,26 @@ function ScrollAndMetaManager() {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', canonicalHref);
+
+    const ogType = document.querySelector('meta[property="og:type"]');
+    if (ogType) {
+      ogType.setAttribute(
+        'content',
+        pathname.startsWith('/blog/') ? 'article' : 'website'
+      );
+    }
+
+    let robots = document.querySelector('meta[name="robots"]');
+    if (pathname === '/investors') {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex, nofollow');
+    } else if (robots) {
+      robots.setAttribute('content', 'index, follow');
+    }
   }, [pathname, hash]);
 
   return null;
@@ -173,6 +219,12 @@ export default function App() {
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/support" element={<SupportPage />} />
+                  <Route path="/investors" element={<InvestorsPage />} />
+                  <Route path="/blog" element={<BlogPage />} />
+                  <Route
+                    path="/blog/the-missing-receipt"
+                    element={<BlogPostMissingReceiptPage />}
+                  />
 
                   {/* Clean redirects for legacy routes */}
                   <Route path="/product" element={<Navigate to="/" replace />} />

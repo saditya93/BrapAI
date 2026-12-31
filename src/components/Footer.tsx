@@ -46,6 +46,9 @@ export function Footer() {
               <Link to="/docs" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Documentation
               </Link>
+              <Link to="/blog" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Blog
+              </Link>
               <a
                 href="https://github.com/BrapAi/brapai"
                 target="_blank"
@@ -79,6 +82,9 @@ export function Footer() {
               <span className="font-medium text-[var(--text-primary)]">Company</span>
               <Link to="/about" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 About
+              </Link>
+              <Link to="/investors" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
+                Investors
               </Link>
               <Link to="/support" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Support

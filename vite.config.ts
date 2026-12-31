@@ -11,6 +11,7 @@ const SPA_ROUTES: Array<{
   priority: string;
   title: string;
   description: string;
+  noindex?: boolean;
 }> = [
   {
     route: '/',
@@ -94,14 +95,40 @@ const SPA_ROUTES: Array<{
     description:
       'Get help with BrapAI v0.2.1 installation, local MCP setup, safe diagnostics, and privacy requests.',
   },
+  {
+    route: '/blog',
+    priority: '0.8',
+    title: 'The Agent Files — BrapAI Blog',
+    description:
+      'Engineering dispatches on AI agent crash recovery, uncertain writes, MCP policy controls, and reproducible local demos.',
+  },
+  {
+    route: '/blog/the-missing-receipt',
+    priority: '0.8',
+    title: 'AI Agent Crash Recovery: The Missing Receipt | BrapAI',
+    description:
+      "What happens when an AI agent loses the response to its last action? Explore uncertain writes, crash recovery and BrapAI's reproducible Python demo.",
+  },
+  {
+    route: '/investors',
+    priority: '0.0',
+    title: 'Investor Brief — BrapAI',
+    description:
+      'Private pre-seed investor brief for BrapAI — an open-source Python execution and recovery layer.',
+    noindex: true,
+  },
 ];
 
 function injectRouteMeta(
   html: string,
   title: string,
   description: string,
-  canonicalUrl: string
+  canonicalUrl: string,
+  noindex = false
 ): string {
+  const robotsTag = noindex
+    ? `    <meta name="robots" content="noindex, nofollow" />\n`
+    : '';
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(
@@ -124,7 +151,10 @@ function injectRouteMeta(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
       `<meta name="twitter:description" content="${description}" />`
     )
-    .replace('</head>', `    <link rel="canonical" href="${canonicalUrl}" />\n  </head>`);
+    .replace(
+      '</head>',
+      `${robotsTag}    <link rel="canonical" href="${canonicalUrl}" />\n  </head>`
+    );
 }
 
 export default defineConfig(() => {
@@ -187,14 +217,15 @@ export default defineConfig(() => {
               baseHtml,
               item.title,
               item.description,
-              `${siteUrl}${item.route}`
+              `${siteUrl}${item.route}`,
+              item.noindex
             );
             fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf8');
           }
 
           // Vite copies the dedicated, non-SPA public/404.html into dist.
 
-          const sitemapEntries = SPA_ROUTES.map(
+          const sitemapEntries = SPA_ROUTES.filter((item) => !item.noindex).map(
             (item) =>
               `  <url><loc>${siteUrl}${item.route}</loc><priority>${item.priority}</priority></url>`
           ).join('\n');
