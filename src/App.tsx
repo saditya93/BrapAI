@@ -52,9 +52,9 @@ const BlogPostMissingReceiptPage = lazy(() =>
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'BrapAI — Open-source Python runtime and local MCP gateway',
+    title: 'BrapAI — AI Agent Crash Recovery & MCP Gateway',
     description:
-      'Give your AI tools a safer way to act. Check tool calls, review execution history, and recover interrupted workflows locally.',
+      'An open-source Python runtime and local MCP gateway. Inspect uncertain tool calls after a timeout, avoid unsafe retries, and try BrapAI v0.2.2.',
   },
   '/docs': {
     title: 'Documentation — BrapAI v0.2.1',

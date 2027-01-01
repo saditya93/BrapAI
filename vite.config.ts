@@ -16,9 +16,9 @@ const SPA_ROUTES: Array<{
   {
     route: '/',
     priority: '1.0',
-    title: 'BrapAI — Open-source Python runtime and local MCP gateway',
+    title: 'BrapAI — AI Agent Crash Recovery & MCP Gateway',
     description:
-      'Give your AI tools a safer way to act. Check actions, review decisions, and recover interrupted work locally with BrapAI v0.2.1.',
+      'An open-source Python runtime and local MCP gateway. Inspect uncertain tool calls after a timeout, avoid unsafe retries, and try BrapAI v0.2.2.',
   },
   {
     route: '/docs',
