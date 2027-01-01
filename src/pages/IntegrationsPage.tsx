@@ -85,7 +85,7 @@ const PLATFORM_GUIDES: PlatformInstallGuide[] = [
       'Install the official BrapAI extension directly from the Visual Studio Code Marketplace or via the VS Code CLI.',
     filename: 'terminal',
     code: `code --install-extension BrapAI.brapai`,
-    note: 'Extension ID: BrapAI.brapai. Works alongside the local Python runtime (v0.2.1).',
+    note: 'Extension ID: BrapAI.brapai. Works alongside the local Python runtime (v0.2.2).',
     actionLabel: 'Install in VS Code',
     actionUrl: VSCODE_MARKETPLACE_URL,
   },
@@ -95,10 +95,10 @@ const PLATFORM_GUIDES: PlatformInstallGuide[] = [
     logoName: 'Codex',
     status: 'Verified direct tool execution',
     summary:
-      'Install from PyPI, preview project-scoped configuration, and apply only after reviewing the generated diff.',
+      'Install v0.2.2 from PyPI, verify MCP imports with brapai check --mcp, preview project-scoped configuration, and apply only after review.',
     filename: 'codex-setup.sh',
-    code: `python -m pip install "brapai[mcp]"
-brapai check
+    code: `python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp
 brapai setup --host codex --project .
 
 # Apply only after reviewing the dry-run preview
@@ -109,34 +109,39 @@ brapai setup --host codex --project . --apply`,
     id: 'claude-code',
     label: 'Claude Code',
     logoName: 'Claude Code',
-    status: 'Community install guide',
+    status: 'Source-hosted example · Connection testing',
     summary:
-      'Community installation instructions for connecting Claude Code to the local BrapAI stdio MCP gateway.',
-    filename: 'claude-code-community.sh',
-    code: `# 1. Install BrapAI v0.2.1 with MCP gateway extras
-python -m pip install "brapai[mcp]"
+      'A source-hosted Claude Code integration example is available in the BrapAI GitHub repository for connecting the local stdio MCP gateway.',
+    filename: 'claude-code-example.sh',
+    code: `# 1. Install BrapAI v0.2.2 with MCP gateway extras
+python -m pip install "brapai[mcp]==0.2.2"
 
-# 2. Verify Python >=3.10, SQLite WAL, and MCP extras
-brapai check
+# 2. Verify Python >=3.10, SQLite WAL, optional MCP deps, and API imports
+brapai check --mcp
 
 # 3. Preview project-scoped configuration (no files written)
 brapai setup --host claude-code --project .`,
-    note: 'Independent community integration. Review the generated scope before registering in Claude Code.',
+    note: 'Source-hosted example only; independent project with no official vendor partnership implied.',
+    actionLabel: 'Source example on GitHub',
+    actionUrl: 'https://github.com/BrapAi/brapai',
   },
   {
     id: 'cursor',
     label: 'Cursor',
     logoName: 'Cursor',
-    status: 'Marketplace review pending',
+    status: 'Source-hosted example · Review pending',
     summary:
-      'Use the local CLI setup preview while the Cursor marketplace listing review is pending.',
+      'Use the source-hosted Cursor integration example and local CLI setup preview while the Cursor marketplace listing review is pending.',
     filename: 'cursor-setup.sh',
-    code: `python -m pip install "brapai[mcp]"
+    code: `python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp
 brapai setup --host cursor --project .
 
 # Apply only after reviewing the generated output
 brapai setup --host cursor --project . --apply`,
-    note: 'Cursor marketplace review is pending. Local project-scoped setup is ready now.',
+    note: 'Cursor marketplace review is pending. Local project-scoped setup and source-hosted example are ready now.',
+    actionLabel: 'Source example on GitHub',
+    actionUrl: 'https://github.com/BrapAi/brapai',
   },
   {
     id: 'copilot-cli',
@@ -146,9 +151,9 @@ brapai setup --host cursor --project . --apply`,
     summary:
       'GitHub Copilot CLI connection testing is tracked separately from the live VS Code Marketplace extension.',
     filename: 'copilot-cli.sh',
-    code: `# Verify local runtime and MCP gateway readiness
-python -m pip install "brapai[mcp]"
-brapai check`,
+    code: `# Verify local runtime, optional MCP deps, and API imports
+python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp`,
     note: 'Looking for editor support? The VS Code Marketplace extension (BrapAI.brapai) is live separately.',
     actionLabel: 'Open VS Code extension',
     actionUrl: VSCODE_MARKETPLACE_URL,
@@ -339,7 +344,7 @@ export function IntegrationsPage() {
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <div className="text-xs font-medium text-[var(--text-secondary)]">
-            Integrations · v0.2.1
+            Integrations · v0.2.2 · Developer preview
           </div>
           <h1 className="mt-3 text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
             Works alongside your AI tools.

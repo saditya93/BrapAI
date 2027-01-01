@@ -14,16 +14,20 @@ const PRINCIPLES = [
     body: 'Common credential patterns are redacted prior to writing event arguments into local execution history.',
   },
   {
+    title: 'Read-only recovery inspection',
+    body: 'brapai --db agent.db recovery --json surfaces running and uncertain steps, recorded attempts, event counts, and audit-chain status without modifying the SQLite ledger or automatically resolving uncertainty.',
+  },
+  {
     title: 'Explicit host consent',
     body: 'brapai setup defaults to dry-run preview mode. Project-scoped configuration files are only modified when the developer explicitly passes --apply.',
   },
 ];
 
 const LIMITATIONS = [
+  'BrapAI v0.2.2 is a developer preview. Do not treat it as a complete sandbox or universal security boundary across arbitrary host environments.',
   'BrapAI only evaluates tool calls routed through its Python SDK decorators (@session.guard) or local MCP gateway. It does not automatically intercept arbitrary native shell commands or OS actions.',
-  'Local history deduplication cannot guarantee exactly-once external behavior across third-party APIs that lack idempotency keys.',
-  'When an interruption occurs during an external call whose outcome is unknown, BrapAI marks the step for review rather than automatically retrying.',
-  'Do not treat BrapAI v0.2.1 as a complete sandbox or universal security boundary across arbitrary host environments.',
+  'Local history, operation-key duplicate detection, and the Recovery Inspector cannot guarantee exactly-once external execution across third-party APIs that lack idempotency keys.',
+  'External writes can succeed even when a receipt is lost; paginated, incomplete, or conflicting readback evidence must be inspected before retrying uncertain steps.',
 ];
 
 export function SecurityPage() {
@@ -31,7 +35,7 @@ export function SecurityPage() {
     <div className="mx-auto max-w-[1160px] px-5 py-16 sm:px-8 sm:py-24">
       <div className="max-w-2xl">
         <div className="text-xs font-medium text-[var(--text-secondary)]">
-          Security &amp; scope · v0.2.1
+          Security &amp; scope · v0.2.2 · Developer preview
         </div>
         <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
           Permissions, privacy and limitations.

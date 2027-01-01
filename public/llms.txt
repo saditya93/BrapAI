@@ -1,38 +1,48 @@
 # BrapAI
 
-> Open-source Python runtime and local MCP gateway for AI tools. Version v0.2.1 is published on PyPI under Apache 2.0.
+> Open-source Python runtime and local MCP gateway for AI tools. Version v0.2.2 (developer preview) is published on PyPI under Apache 2.0.
 
-BrapAI helps developers check tool actions, review approval decisions, keep a local execution history, and inspect recovery options for interrupted work. It runs locally on Python >=3.10 and integrates through Python SDK decorators or a local Model Context Protocol (MCP) gateway.
+BrapAI helps developers check tool actions, review human approvals, detect duplicate operations via operation keys, keep local SQLite execution records, and inspect interrupted runs read-only with the Recovery Inspector before retrying. It runs locally on Python >=3.10 and integrates through Python SDK decorators or a local Model Context Protocol (MCP) gateway.
 
-## Quick Install (PyPI v0.2.1)
+## Quick Install (PyPI v0.2.2)
 
-Install BrapAI from PyPI inside an isolated Python >=3.10 virtual environment:
+Install BrapAI v0.2.2 from PyPI inside an isolated Python >=3.10 virtual environment:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "brapai[mcp]"
-brapai check
-brapai setup --host codex --project .
+pip install brapai==0.2.2
+python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp
+brapai --db agent.db recovery --json
+brapai demo --no-color
 ```
 
-Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use only verified v0.2.1 CLI commands (`brapai check`, `brapai demo --no-color`, `brapai setup --host codex --project .`). See `/install.json` and `/mcp.json` for Windows PowerShell commands and verified CLI options.
+Pass `--apply` to `brapai setup` only after reviewing the dry-run preview (`brapai setup --host codex --project .`). Use verified v0.2.2 CLI commands (`brapai check`, `brapai check --mcp`, `brapai --db agent.db recovery --json`, `brapai demo --no-color`, `brapai setup --host codex --project .`). See `/install.json` and `/mcp.json` for Windows PowerShell commands and verified CLI options.
+
+## What's New in v0.2.2 (Developer Preview)
+
+- Read-only Recovery Inspector (`brapai --db agent.db recovery --json`): running and uncertain steps, recorded attempts, event counts, and audit-chain status without modifying the ledger or automatically resolving uncertainty.
+- Synthetic crash-boundary and receiver-evidence examples showing how external writes can succeed even when a receipt is lost, including paginated, incomplete, and conflicting readback evidence.
+- Improved local demo (`brapai demo --no-color`) reporting uncertain steps at the moment of interruption and after recovery.
+- MCP onboarding checks via `brapai check --mcp` for optional dependency and API import verification with redacted diagnostic reports.
+- Source-hosted Claude Code and Cursor integration examples in the GitHub repository.
 
 ## Scope & Accurate Boundaries
 
-- Status: v0.2.1 published on PyPI.
+- Status: v0.2.2 developer preview published on PyPI.
 - License: Apache 2.0.
 - Python requirement: >=3.10.
 - Dependency groups: dev, mcp, models.
-- Boundaries: BrapAI only governs actions routed through its Python SDK wrappers or local MCP gateway. It does not automatically intercept arbitrary shell commands or OS actions, and it never modifies host client configuration without explicit `--apply` confirmation.
+- Boundaries: BrapAI only governs actions routed through its Python SDK wrappers or local MCP gateway. It does not guarantee exactly-once external execution, does not act as a sandbox, does not automatically intercept arbitrary shell commands or OS actions, and never modifies host client configuration without explicit `--apply` confirmation.
 
 ## Key Links
 
-- [Documentation](/docs): Installation, Python SDK, MCP setup, CLI commands, and local history.
-- [Integrations](/integrations): Supported coding hosts and Python agent frameworks with clear verification tiers.
+- [Documentation](/docs): Installation, Python SDK, Recovery Inspector, MCP setup, CLI commands, and local history.
+- [Integrations](/integrations): Supported coding hosts, source-hosted Claude Code and Cursor examples, and Python agent frameworks with clear verification tiers.
 - [Pricing](/pricing): Open-source runtime licensing and early access waitlist information.
 - [Playground](/playground): Interactive local simulation demonstrating inspection, approval, recovery, and blocked actions.
-- [Changelog](/changelog): Public release history for v0.2.1, v0.2.0, and v0.1.1.
+- [Changelog](/changelog): Public release history for v0.2.2, v0.2.1, v0.2.0, and v0.1.1.
 - [Security](/security): Permission model, local storage, privacy, and explicit limitations.
 - [Privacy](/privacy): Privacy policy for the website and local runtime.
 - [Terms](/terms): Terms of service for the website and open-source software.
@@ -43,5 +53,6 @@ Pass `--apply` to `brapai setup` only after reviewing the dry-run preview. Use o
 - [Installation Metadata](/install.json): Machine-readable PyPI installation steps.
 - [MCP Metadata](/mcp.json): Public MCP configuration guidance and permission notes.
 - [Software Metadata](/software.json): Structured package and version metadata.
+- [PyPI Package](https://pypi.org/project/brapai/): Official PyPI package page.
 - [Source Repository](https://github.com/BrapAi/brapai): Official GitHub repository.
 - [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview): Official BrapAI extension on the Visual Studio Marketplace.

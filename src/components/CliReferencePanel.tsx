@@ -3,7 +3,7 @@ import { ChevronDown, Terminal } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CodeBlock } from './CodeBlock';
 
-type CliGroupId = 'all' | 'check' | 'demo' | 'setup';
+type CliGroupId = 'all' | 'check' | 'recovery' | 'demo' | 'setup';
 
 interface CliFlag {
   flag: string;
@@ -26,17 +26,22 @@ const CLI_COMMANDS: CliCommandSpec[] = [
     id: 'check',
     command: 'brapai check',
     summary:
-      'Inspect local Python version, SQLite WAL readiness, and optional MCP dependencies without mutating project files.',
+      'Inspect local Python version, SQLite WAL readiness, optional MCP dependencies, and API imports without mutating project files.',
     safety: 'Read-only',
     snippet: `# Standard environment check
 brapai check
 
-# Redact local filesystem paths before sharing output
-brapai check --redact-paths
+# Check optional MCP dependency and API imports
+brapai check --mcp
 
-# Export check results to a JSON diagnostic report
-brapai check --report diagnostics.json`,
+# Redact local filesystem paths and export a JSON diagnostic report
+brapai check --mcp --redact-paths --report diagnostics.json`,
     flags: [
+      {
+        flag: '--mcp',
+        description: 'Verify optional MCP gateway dependency installation and API imports.',
+        behavior: 'Recommended during MCP onboarding.',
+      },
       {
         flag: '--redact-paths',
         description: 'Mask local filesystem paths in printed output and generated reports.',
@@ -49,19 +54,59 @@ brapai check --report diagnostics.json`,
       },
     ],
     exampleOutput: [
-      '$ brapai check --redact-paths',
+      '$ brapai check --mcp --redact-paths',
       'python_version   >=3.10     ok',
       'sqlite_wal       available  ok',
       'mcp_extras       installed  ok',
+      'mcp_api_import   verified   ok',
       'workspace_path   <redacted>',
       'Status: ready (no project files modified).',
+    ],
+  },
+  {
+    id: 'recovery',
+    command: 'brapai --db agent.db recovery --json',
+    summary:
+      'Read-only Recovery Inspector view of running and uncertain steps, recorded attempts, event counts, and audit-chain status.',
+    safety: 'Read-only',
+    snippet: `# Inspect interrupted operations without modifying the ledger
+brapai --db agent.db recovery --json`,
+    flags: [
+      {
+        flag: '--db <path>',
+        description: 'Path to the local SQLite execution ledger to inspect.',
+        behavior: 'Opened read-only.',
+      },
+      {
+        flag: 'recovery',
+        description: 'Summarize running steps, uncertain steps, recorded attempts, event counts, and audit-chain status.',
+        behavior: 'Does not auto-resolve uncertainty.',
+      },
+      {
+        flag: '--json',
+        description: 'Output structured JSON suitable for scripts, audits, and human review.',
+        behavior: 'Read-only inspection output.',
+      },
+    ],
+    exampleOutput: [
+      '$ brapai --db agent.db recovery --json',
+      '{',
+      '  "read_only": true,',
+      '  "ledger_modified": false,',
+      '  "auto_resolved": false,',
+      '  "running_steps": 0,',
+      '  "uncertain_steps": 1,',
+      '  "recorded_attempts": 24,',
+      '  "event_count": 48,',
+      '  "audit_chain": "verified"',
+      '}',
     ],
   },
   {
     id: 'demo',
     command: 'brapai demo',
     summary:
-      'Run a local, deterministic demonstration showing a checked action, blocked policy decision, and history entry.',
+      'Run the improved local deterministic demo reporting uncertain steps both at the moment of interruption and after recovery.',
     safety: 'Local simulation',
     snippet: `# Run deterministic runtime demo without ANSI color codes
 brapai demo --no-color`,
@@ -74,11 +119,11 @@ brapai demo --no-color`,
     ],
     exampleOutput: [
       '$ brapai demo --no-color',
-      '01. Request received     inspect_project_manifest',
-      '02. Permissions checked  read-only scope [allowed]',
-      '03. Policy checked       send_invoice (outside policy) [blocked]',
-      '04. History recorded     local SQLite SHA-256 chain',
-      'Result: 0 external operations executed.',
+      '01. Interrupted state    23 done, 1 uncertain (receipt lost)',
+      '02. Recovery inspection  completed steps skipped; uncertain paused for review',
+      '03. Policy check         hidden send_email attempt [blocked]',
+      '04. After recovery       40 done, 0 uncertain (simulated demo)',
+      '05. Audit chain          verified (0 real emails sent)',
     ],
   },
   {
@@ -121,6 +166,7 @@ brapai setup --host codex --project . --apply`,
 const FILTER_TABS: Array<{ id: CliGroupId; label: string }> = [
   { id: 'all', label: 'All commands' },
   { id: 'check', label: 'check' },
+  { id: 'recovery', label: 'recovery' },
   { id: 'demo', label: 'demo' },
   { id: 'setup', label: 'setup' },
 ];
@@ -129,6 +175,7 @@ export function CliReferencePanel() {
   const [filter, setFilter] = useState<CliGroupId>('all');
   const [expandedOutput, setExpandedOutput] = useState<Record<string, boolean>>({
     check: true,
+    recovery: true,
   });
 
   const visible =

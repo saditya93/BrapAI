@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Pause, Play, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, Pause, Play, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 
 type RecoveryPhase = 'interrupted' | 'resuming' | 'completed';
@@ -64,8 +65,9 @@ export function RecoverySection() {
               Interrupted doesn&apos;t have to mean lost.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-              Inspect incomplete runs in local history, skip confirmed work and resume safely.
-              Steps with uncertain external outcomes pause for review instead of blind retries.
+              Inspect running and uncertain steps read-only before retrying, without modifying the
+              ledger or automatically resolving uncertainty. BrapAI does not guarantee exactly-once
+              external execution.
             </p>
           </div>
 
@@ -74,7 +76,7 @@ export function RecoverySection() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="text-xs text-[var(--text-secondary)]">
-                    Local recovery simulation
+                    Local recovery simulation · v0.2.2
                   </div>
                   <div className="mt-1 text-base font-medium text-[var(--text-primary)]">
                     {phase === 'interrupted' && 'Paused after step 23'}
@@ -98,7 +100,7 @@ export function RecoverySection() {
               </div>
 
               {/* Status summary rows */}
-              <div className="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border-hairline)] pt-5 text-xs">
+              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--border-hairline)] pt-5 text-xs sm:grid-cols-4">
                 <div>
                   <div className="text-[var(--text-secondary)]">Completed</div>
                   <div className="mt-1 font-mono text-sm text-[var(--text-primary)] tabular-nums">
@@ -112,7 +114,13 @@ export function RecoverySection() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[var(--text-secondary)]">History</div>
+                  <div className="text-[var(--text-secondary)]">Uncertain</div>
+                  <div className="mt-1 font-mono text-sm text-[var(--text-primary)] tabular-nums">
+                    {phase === 'completed' ? 0 : 1}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[var(--text-secondary)]">Audit chain</div>
                   <div className="mt-1 font-mono text-sm text-[var(--text-primary)]">
                     Verified
                   </div>
@@ -158,6 +166,22 @@ export function RecoverySection() {
                   <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Reset</span>
                 </button>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+                <code className="font-mono text-[11px] text-[var(--text-primary)]">
+                  brapai --db agent.db recovery --json
+                </code>
+                <Link
+                  to="/docs?page=recovery"
+                  className="group inline-flex items-center gap-1 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-75 whitespace-nowrap shrink-0"
+                >
+                  <span>Recovery Inspector</span>
+                  <ArrowRight
+                    className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5"
+                    strokeWidth={1.6}
+                  />
+                </Link>
               </div>
             </div>
           </div>

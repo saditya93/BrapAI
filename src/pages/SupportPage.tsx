@@ -15,7 +15,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'How do I verify my local BrapAI installation?',
     answer:
-      'Run brapai check inside your Python >=3.10 virtual environment. It checks Python version compatibility and local SQLite support without modifying project files. Use --redact-paths or --report diagnostics.json when sharing output.',
+      'Run brapai check --mcp inside your Python >=3.10 virtual environment. It checks Python version compatibility, local SQLite support, optional MCP dependencies, and API imports without modifying project files. Use --redact-paths or --report diagnostics.json when sharing output.',
   },
   {
     question: 'Does brapai setup modify my editor configuration automatically?',
@@ -35,7 +35,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'Where should I report a bug or compatibility issue?',
     answer:
-      'Open an issue on GitHub with your OS, Python version, BrapAI version (v0.2.1), and redacted brapai check output. Avoid sharing secrets, tokens, or unredacted local paths.',
+      'Open an issue on GitHub with your OS, Python version, BrapAI version (v0.2.2), and redacted brapai check --mcp output. Avoid sharing secrets, tokens, or unredacted local paths.',
   },
 ];
 
@@ -92,8 +92,8 @@ export function SupportPage() {
           How can we help?
         </h1>
         <p className="mt-4 text-[15px] leading-[1.65] text-[var(--text-secondary)]">
-          Get help with BrapAI v0.2.1 installation, local MCP setup, troubleshooting, or privacy
-          requests.
+          Get help with BrapAI v0.2.2 (developer preview) installation, brapai check --mcp
+          diagnostics, Recovery Inspector, or privacy requests.
         </p>
       </div>
 
@@ -197,7 +197,7 @@ export function SupportPage() {
         </div>
         <div className="lg:col-span-7">
           <CodeBlock
-            code={`brapai check --redact-paths\nbrapai check --report diagnostics.json`}
+            code={`brapai check --mcp --redact-paths\nbrapai check --mcp --report diagnostics.json\nbrapai --db agent.db recovery --json`}
             language="bash"
             filename="terminal"
           />

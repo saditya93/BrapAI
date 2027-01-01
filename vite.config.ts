@@ -16,23 +16,23 @@ const SPA_ROUTES: Array<{
   {
     route: '/',
     priority: '1.0',
-    title: 'BrapAI — AI Agent Crash Recovery & MCP Gateway',
+    title: 'BrapAI — Open-source Python runtime and local MCP gateway',
     description:
-      'An open-source Python runtime and local MCP gateway. Inspect uncertain tool calls after a timeout, avoid unsafe retries, and try BrapAI v0.2.2.',
+      'Give your AI tools a safer way to act. Check actions, review decisions, inspect recovery state, and recover interrupted work locally with BrapAI v0.2.2.',
   },
   {
     route: '/docs',
     priority: '0.9',
-    title: 'Documentation — BrapAI v0.2.1',
+    title: 'Documentation — BrapAI v0.2.2',
     description:
-      'Install BrapAI locally, wrap Python functions, preview MCP client setup, and inspect local execution history.',
+      'Install BrapAI v0.2.2 from PyPI, inspect interrupted runs with Recovery Inspector, verify MCP setup with brapai check --mcp, and review local history.',
   },
   {
     route: '/integrations',
     priority: '0.8',
-    title: 'Integrations — BrapAI v0.2.1',
+    title: 'Integrations — BrapAI v0.2.2',
     description:
-      'Supported AI coding tools and Python agent frameworks with clear verification tiers.',
+      'Supported AI coding tools, source-hosted Claude Code and Cursor examples, and Python agent frameworks with clear verification tiers.',
   },
   {
     route: '/pricing',
@@ -52,7 +52,7 @@ const SPA_ROUTES: Array<{
     route: '/changelog',
     priority: '0.7',
     title: 'Changelog — BrapAI Release History',
-    description: 'Public release notes for BrapAI v0.2.1, v0.2.0, and v0.1.1.',
+    description: 'Public release notes for BrapAI v0.2.2, v0.2.1, v0.2.0, and v0.1.1.',
   },
   {
     route: '/security',
@@ -91,9 +91,9 @@ const SPA_ROUTES: Array<{
   {
     route: '/support',
     priority: '0.6',
-    title: 'Support — BrapAI v0.2.1',
+    title: 'Support — BrapAI v0.2.2',
     description:
-      'Get help with BrapAI v0.2.1 installation, local MCP setup, safe diagnostics, and privacy requests.',
+      'Get help with BrapAI v0.2.2 installation, brapai check --mcp diagnostics, Recovery Inspector, and privacy requests.',
   },
   {
     route: '/blog',
@@ -108,6 +108,14 @@ const SPA_ROUTES: Array<{
     title: 'AI Agent Crash Recovery: The Missing Receipt | BrapAI',
     description:
       "What happens when an AI agent loses the response to its last action? Explore uncertain writes, crash recovery and BrapAI's reproducible Python demo.",
+  },
+  {
+    route: '/investors',
+    priority: '0.0',
+    title: 'Investor Brief — BrapAI',
+    description:
+      'Private pre-seed investor brief for BrapAI — an open-source Python execution and recovery layer.',
+    noindex: true,
   },
 ];
 

@@ -5,11 +5,11 @@ import { CodeBlock } from '../components/CodeBlock';
 
 const OPEN_SOURCE_FEATURES = [
   'Core Python SDK (@session.guard, ActionBlocked, untrusted input tagging)',
-  'Local MCP stdio gateway for compatible AI clients',
-  'Local SQLite WAL execution history with SHA-256 chain checks',
-  'Secret redaction before local event storage',
-  'CLI diagnostics and setup preview (brapai check, brapai demo, brapai setup)',
-  'Apache 2.0 license with full local control and no API key required',
+  'Configured tool-call checks, human approvals, and operation-key duplicate detection',
+  'Local MCP stdio gateway with brapai check --mcp import diagnostics',
+  'SQLite WAL execution records with SHA-256 chain checks and secret redaction',
+  'Read-only Recovery Inspector (brapai --db agent.db recovery --json) and improved local demo',
+  'Apache 2.0 developer preview — no API key required',
 ];
 
 const TEAMS_EXPLORING = [
@@ -68,7 +68,11 @@ export function PricingPage() {
           </div>
 
           <div className="mt-8 space-y-4">
-            <CodeBlock code={`pip install "brapai[mcp]"\nbrapai check`} language="bash" filename="terminal" />
+            <CodeBlock
+              code={`pip install brapai==0.2.2\npython -m pip install "brapai[mcp]==0.2.2"\nbrapai check --mcp`}
+              language="bash"
+              filename="terminal"
+            />
             <Link
               to="/docs"
               className="inline-flex h-10 w-full items-center justify-center rounded-full bg-[var(--accent-solid)] px-5 text-sm font-medium text-[var(--accent-contrast)] transition-opacity hover:opacity-85"

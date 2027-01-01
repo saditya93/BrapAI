@@ -116,7 +116,8 @@ export const SIMULATION_EXAMPLES: Record<ExampleId, SimulationExample> = {
       { label: 'Run state', value: 'Interrupted after step 23' },
       { label: 'History check', value: 'Sequential SHA-256 chain intact' },
       { label: 'Resume behavior', value: 'Completed steps were not re-executed' },
-      { label: 'Note', value: 'Uncertain external calls pause for review instead of blind retry' },
+      { label: 'Read-only check', value: 'brapai --db agent.db recovery --json' },
+      { label: 'Note', value: 'Uncertain external calls pause for inspection; not exactly-once' },
     ],
     followUps: ['inspect', 'invoice', 'policy'],
   },
@@ -322,9 +323,9 @@ export const CLIENT_INTEGRATIONS: ClientIntegration[] = [
     group: 'AI tools & editors',
     tier: 'Connection testing',
     interface: 'MCP stdio',
-    statusNote: 'Community install guide',
+    statusNote: 'Source-hosted example',
     detail:
-      'Tested local MCP gateway connectivity and structured tool responses. Community installation runs via pip install "brapai[mcp]" and project-scoped setup.',
+      'Tested local MCP gateway connectivity and structured tool responses. Source-hosted Claude Code integration example is available in the repository alongside pip install "brapai[mcp]==0.2.2" and brapai check --mcp.',
     installLabel: 'Community install',
     installTabId: 'claude-code',
   },
@@ -333,9 +334,9 @@ export const CLIENT_INTEGRATIONS: ClientIntegration[] = [
     group: 'AI tools & editors',
     tier: 'Configuration support',
     interface: 'MCP project config',
-    statusNote: 'Marketplace review pending',
+    statusNote: 'Source-hosted example · review pending',
     detail:
-      'Local project MCP configuration supported via brapai setup --host cursor --project . (explicit --apply required). Cursor marketplace listing review is pending.',
+      'Local project MCP configuration supported via brapai setup --host cursor --project . (explicit --apply required) plus a source-hosted Cursor integration example. Cursor marketplace listing review is pending.',
     installLabel: 'Setup instructions',
     installTabId: 'cursor',
   },
@@ -466,14 +467,18 @@ export const INSTALL_TABS: InstallTab[] = [
     label: 'MCP',
     filename: 'terminal',
     language: 'bash',
-    description: 'Install from PyPI with optional local MCP gateway dependencies.',
+    description: 'Install BrapAI v0.2.2 from PyPI with optional local MCP gateway dependencies.',
     code: {
-      unix: `python -m pip install "brapai[mcp]"
-brapai setup --host codex --project .`,
-      windows: `py -m pip install "brapai[mcp]"
-brapai setup --host codex --project .`,
+      unix: `pip install brapai==0.2.2
+# With optional local MCP gateway dependencies:
+python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp`,
+      windows: `py -m pip install brapai==0.2.2
+# With optional local MCP gateway dependencies:
+py -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp`,
     },
-    note: 'Preview changes first. Pass --apply only after reviewing the proposed project-scoped config.',
+    note: 'Preview changes first with brapai setup --host <name> --project . before passing --apply.',
   },
   {
     id: 'python',
@@ -512,7 +517,7 @@ with Session("project-review", "brapai.sqlite") as session:
     label: 'Plugins',
     filename: 'terminal',
     language: 'bash',
-    description: 'Generate project-scoped local MCP configuration using the v0.2.1 CLI preview workflow.',
+    description: 'Generate project-scoped local MCP configuration using the v0.2.2 CLI preview workflow.',
     code: {
       unix: `# Preview proposed project-scoped config (no files written)
 brapai setup --host codex --project .
@@ -525,23 +530,25 @@ brapai setup --host codex --project .
 # Apply only after reviewing the generated output
 brapai setup --host codex --project . --apply`,
     },
-    note: '',
+    note: 'Source-hosted Claude Code and Cursor integration examples are available on GitHub.',
   },
   {
     id: 'cli',
     label: 'CLI',
     filename: 'terminal',
     language: 'bash',
-    description: 'Check local environment readiness, redact paths, or export a JSON diagnostic report.',
+    description: 'Verify MCP dependencies, inspect recovery state read-only, or run the local demo.',
     code: {
-      unix: `brapai check
-brapai check --redact-paths
-brapai check --report diagnostics.json`,
-      windows: `brapai check
-brapai check --redact-paths
-brapai check --report diagnostics.json`,
+      unix: `brapai check --mcp
+brapai check --redact-paths --report diagnostics.json
+brapai --db agent.db recovery --json
+brapai demo --no-color`,
+      windows: `brapai check --mcp
+brapai check --redact-paths --report diagnostics.json
+brapai --db agent.db recovery --json
+brapai demo --no-color`,
     },
-    note: 'All checks and demos run locally without external API keys.',
+    note: 'All checks, recovery inspections, and demos run locally without external API keys.',
   },
   {
     id: 'vscode',
@@ -581,22 +588,24 @@ export const DOC_PAGES: DocPageItem[] = [
     section: 'Getting started',
     title: 'Install BrapAI locally',
     shortTitle: 'Installation',
-    summary: 'Install BrapAI v0.2.1 from PyPI on Python >=3.10.',
+    summary: 'Install BrapAI v0.2.2 (developer preview) from PyPI on Python >=3.10.',
     paragraphs: [
-      'BrapAI v0.2.1 is published on PyPI under Apache 2.0. Install it inside an isolated Python >=3.10 virtual environment.',
-      'Use the mcp optional extra when connecting to local MCP clients, or install the base brapai package for direct Python SDK usage. Optional dependency groups in pyproject.toml include dev, mcp, and models.',
-      'Run brapai check after installation to verify your Python version and local SQLite support without changing workspace files. Use --redact-paths or --report diagnostics.json when sharing diagnostics.',
+      'BrapAI v0.2.2 is published on PyPI under Apache 2.0 as a developer preview. Install it inside an isolated Python >=3.10 virtual environment using pip install brapai==0.2.2 (or with optional MCP extras via "brapai[mcp]==0.2.2").',
+      'Optional dependency groups in pyproject.toml include dev, mcp, and models. Use the base package for direct Python SDK usage, or include the mcp extra when running the local stdio MCP gateway.',
+      'Run brapai check --mcp after installation to verify Python version, local SQLite readiness, optional MCP dependencies, and API imports without modifying workspace files. Use --redact-paths or --report diagnostics.json when sharing diagnostics.',
     ],
     code: {
       filename: 'setup',
       pythonLang: 'python',
       cliLang: 'bash',
-      cli: `python -m pip install "brapai[mcp]"
-brapai check
+      cli: `pip install brapai==0.2.2
+python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp
 brapai check --redact-paths
 brapai check --report diagnostics.json`,
-      windowsCli: `py -m pip install "brapai[mcp]"
-brapai check
+      windowsCli: `py -m pip install brapai==0.2.2
+py -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp
 brapai check --redact-paths
 brapai check --report diagnostics.json`,
       python: `import brapai
@@ -620,11 +629,17 @@ with Session("check-install", "brapai.sqlite") as session:
       filename: 'quickstart',
       pythonLang: 'python',
       cliLang: 'bash',
-      cli: `# Preview proposed changes (no files written)
+      cli: `# Verify environment and optional MCP imports
+brapai check --mcp
+
+# Preview proposed changes (no files written)
 brapai setup --host codex --project .
 
 # Apply only after reviewing the preview
-brapai setup --host codex --project . --apply`,
+brapai setup --host codex --project . --apply
+
+# Read-only inspection of interrupted operations
+brapai --db agent.db recovery --json`,
       python: `from brapai.sdk import ActionBlocked, Session
 
 with Session("quickstart", "brapai.sqlite") as session:
@@ -645,13 +660,13 @@ with Session("quickstart", "brapai.sqlite") as session:
     shortTitle: 'Permissions',
     summary: 'Check tool calls against declared rules before external side effects run.',
     paragraphs: [
-      'With @session.guard, BrapAI evaluates explicit permissions and destination rules before entering the wrapped function body. If a call violates local rules, it raises ActionBlocked before execution.',
-      'For sensitive operations such as preparing an outbound draft or sending data, configure the runtime to pause for explicit human review instead of proceeding automatically.',
+      'With @session.guard, BrapAI evaluates explicit permissions, operation-key duplicate detection, and destination rules before entering the wrapped function body. If a call violates local rules, it raises ActionBlocked before execution.',
+      'For sensitive operations such as preparing an outbound draft or sending data, configure the runtime to pause for explicit human approval instead of proceeding automatically.',
     ],
     callouts: [
       {
         title: 'Boundary reminder',
-        body: 'BrapAI only evaluates tool calls routed through its Python SDK decorators or local MCP gateway. Unwrapped shell commands or OS actions are outside its scope.',
+        body: 'BrapAI v0.2.2 is a developer preview and does not act as a sandbox. It only evaluates tool calls routed through its Python SDK decorators or local MCP gateway; unwrapped shell commands or OS actions are outside its scope.',
       },
     ],
     code: {
@@ -681,15 +696,18 @@ with Session("invoice-check", "brapai.sqlite") as session:
     summary: 'Keep a verifiable local record of requests, decisions, and outcomes.',
     paragraphs: [
       'Every guarded call writes an event entry to a local SQLite database file (WAL mode). Each entry includes a SHA-256 reference linking to the previous record so edits or sequence gaps can be spotted.',
-      'Common credential patterns are redacted prior to storing event arguments. Your execution history stays on your machine unless you explicitly export or share it.',
+      'Common credential patterns are redacted prior to storing event arguments. You can inspect running steps, uncertain steps, recorded attempts, event counts, and audit-chain status read-only with brapai --db agent.db recovery --json.',
     ],
     code: {
       filename: 'history',
       pythonLang: 'python',
       cliLang: 'bash',
-      cli: `# Verify local runtime and SQLite WAL readiness
-brapai check
-brapai check --report diagnostics.json`,
+      cli: `# Verify local runtime, SQLite WAL readiness, and optional MCP imports
+brapai check --mcp
+brapai check --redact-paths --report diagnostics.json
+
+# Read-only inspection of attempts, event counts, and audit-chain status
+brapai --db agent.db recovery --json`,
       python: `from brapai.sdk import Session
 
 with Session("audit-session", "brapai.sqlite") as session:
@@ -701,17 +719,35 @@ with Session("audit-session", "brapai.sqlite") as session:
   {
     id: 'recovery',
     section: 'Core concepts',
-    title: 'Interrupted work and recovery',
+    title: 'Recovery Inspector and interrupted work',
     shortTitle: 'Recovery',
-    summary: 'Inspect incomplete runs and avoid blind duplicate retries.',
+    summary: 'Read-only inspection of running and uncertain steps before retrying.',
     paragraphs: [
-      'When a multi-step process stops unexpectedly, BrapAI checks the local execution history to distinguish completed steps from interrupted ones.',
-      'Steps already committed as completed are not blindly re-executed. If a step crashed while an external call was in flight and the outcome cannot be confirmed, BrapAI conservatively marks it for review rather than guessing.',
+      'BrapAI v0.2.2 introduces the Recovery Inspector (brapai --db agent.db recovery --json): a read-only view of running and uncertain steps, recorded attempts, event counts, and audit-chain status. It lets developers inspect interrupted operations before retrying without modifying the ledger or automatically resolving uncertainty.',
+      'The release also includes synthetic crash-boundary and receiver-evidence examples demonstrating how external writes can succeed even when a receipt is lost — including paginated, incomplete, and conflicting readback evidence.',
+      'The improved local demo (brapai demo --no-color) reports uncertain steps both at the moment of interruption and after recovery. Already-committed steps are not blindly re-executed, and operation-key duplicate detection remains in place for guarded workflows.',
     ],
+    code: {
+      filename: 'recovery',
+      pythonLang: 'python',
+      cliLang: 'bash',
+      cli: `# Inspect running & uncertain steps read-only (does not modify ledger)
+brapai --db agent.db recovery --json
+
+# Run the improved local demo showing uncertain counts at interruption & recovery
+brapai demo --no-color`,
+      python: `from brapai.sdk import Session
+
+with Session("ticket-workflow", "agent.db") as session:
+    @session.guard("create_ticket")
+    def create_ticket(subject: str, operation_key: str) -> dict:
+        # Check receiver readback evidence before retrying uncertain writes
+        return {"subject": subject, "key": operation_key}`,
+    },
     callouts: [
       {
-        title: 'Conservative by design',
-        body: 'Local history cannot guarantee exactly-once behavior on external APIs that lack idempotency keys. Uncertain steps always halt for human inspection.',
+        title: 'Conservative by design · Not exactly-once',
+        body: 'Local execution records and the Recovery Inspector cannot guarantee exactly-once external execution or act as a sandbox. Receiver behavior, idempotency keys, and reconciliation against paginated, incomplete, or conflicting readback evidence still require explicit inspection.',
       },
     ],
   },
@@ -722,17 +758,19 @@ with Session("audit-session", "brapai.sqlite") as session:
     shortTitle: 'MCP setup',
     summary: 'Connect supported local coding clients through explicit project-scoped configuration.',
     paragraphs: [
-      'BrapAI exposes a local stdio MCP gateway when installed with the brapai[mcp] extra. Host setup commands are project-scoped and default to dry-run preview mode.',
-      'Verification levels differ across tools: VS Code extension is live on the Marketplace; Codex has verified direct tool execution testing; Claude Code (with community install instructions), GitHub Copilot CLI (separate from VS Code), Antigravity, and Gemini CLI have connection testing; Cursor has configuration support (marketplace review pending); and Kiro is under evaluation.',
+      'BrapAI exposes a local stdio MCP gateway when installed with the brapai[mcp]==0.2.2 extra. Run brapai check --mcp to check optional MCP dependencies and API imports with redacted diagnostic reports. Host setup commands are project-scoped and default to dry-run preview mode.',
+      'Verification levels differ across tools: VS Code extension is live on the Marketplace; Codex has verified direct tool execution testing; Claude Code (source-hosted integration example available on GitHub), GitHub Copilot CLI (separate from VS Code), Antigravity, and Gemini CLI have connection testing; Cursor has configuration support plus a source-hosted integration example (marketplace review pending); and Kiro is under evaluation.',
     ],
     code: {
       filename: 'mcp-setup',
       pythonLang: 'python',
       cliLang: 'bash',
-      cli: `brapai setup --host codex --project .
+      cli: `python -m pip install "brapai[mcp]==0.2.2"
+brapai check --mcp
+brapai setup --host codex --project .
 # After reviewing output:
 brapai setup --host codex --project . --apply`,
-      python: `# Preview host-specific configuration generated by your local v0.2.1 CLI
+      python: `# Preview host-specific configuration generated by your local v0.2.2 CLI
 import subprocess
 
 subprocess.run(["brapai", "setup", "--host", "codex", "--project", "."], check=True)`,
@@ -770,9 +808,9 @@ ENDPOINTS = [
     section: 'Reference',
     title: 'CLI reference',
     shortTitle: 'CLI commands',
-    summary: 'Core terminal commands included in BrapAI v0.2.1.',
+    summary: 'Core terminal commands included in BrapAI v0.2.2 (developer preview).',
     paragraphs: [
-      'Use the BrapAI CLI to check local readiness, export redacted diagnostic reports, run the deterministic demo, and preview project-scoped host setup changes before applying them.',
+      'Use the BrapAI CLI to verify optional MCP dependencies and API imports, inspect interrupted runs read-only via Recovery Inspector, run the improved local demo, and preview project-scoped host setup changes before applying them.',
     ],
   },
 ];
@@ -787,9 +825,24 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: 'v0.2.2',
+    label: 'Developer Preview · PyPI Release',
+    status: 'Latest',
+    summary:
+      'Introduced the read-only Recovery Inspector, synthetic crash-boundary and receiver-evidence examples, improved uncertain-step reporting in the local demo, MCP import diagnostics, and source-hosted Claude Code and Cursor examples.',
+    items: [
+      'Added read-only Recovery Inspector (brapai --db agent.db recovery --json) surfacing running and uncertain steps, recorded attempts, event counts, and audit-chain status without modifying the ledger or automatically resolving uncertainty.',
+      'Added synthetic crash-boundary and receiver-evidence examples illustrating how external writes can succeed even when a receipt is lost, including paginated, incomplete, and conflicting readback evidence.',
+      'Improved the local demo (brapai demo --no-color) to report uncertain steps both at the moment of interruption and after recovery.',
+      'Added brapai check --mcp for optional MCP dependency and API import checks with redacted diagnostic reports (--redact-paths, --report diagnostics.json).',
+      'Published source-hosted Claude Code and Cursor integration examples in the GitHub repository alongside existing configured tool-call checks, human approvals, operation-key duplicate detection, SQLite execution records, and crash recovery.',
+      'Developer-preview boundary unchanged: BrapAI does not guarantee exactly-once external execution or act as a sandbox.',
+    ],
+  },
+  {
     version: 'v0.2.1',
     label: 'PyPI Release',
-    status: 'Latest',
+    status: 'Previous',
     summary:
       'Refined project-scoped MCP onboarding with explicit dry-run previews, expanded direct tool-call checks across Python frameworks, and clearer documentation boundaries.',
     items: [

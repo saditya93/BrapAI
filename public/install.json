@@ -1,16 +1,17 @@
 {
   "package": "brapai",
-  "version": "0.2.1",
-  "release_status": "published_pypi",
+  "version": "0.2.2",
+  "release_status": "published_pypi_developer_preview",
   "license": "Apache-2.0",
   "repository": "https://github.com/BrapAi/brapai",
   "pypi_package": "https://pypi.org/project/brapai/",
   "python_requires": ">=3.10",
   "dependency_groups": ["dev", "mcp", "models"],
   "notes": [
-    "BrapAI v0.2.1 is published on PyPI under Apache 2.0.",
+    "BrapAI v0.2.2 is published on PyPI under Apache 2.0 as a developer preview.",
     "Install inside a Python >=3.10 virtual environment to avoid PEP 668 externally-managed-environment errors on modern Linux/macOS.",
-    "Always run brapai setup without --apply first and review the proposed configuration before confirming."
+    "Always run brapai setup without --apply first and review the proposed configuration before confirming.",
+    "BrapAI does not guarantee exactly-once external execution or act as a sandbox."
   ],
   "installation": {
     "virtual_env": {
@@ -25,20 +26,21 @@
       ]
     },
     "pypi_mcp": {
-      "description": "Install BrapAI from PyPI with optional MCP gateway extras (run inside the activated .venv).",
+      "description": "Install BrapAI v0.2.2 from PyPI with optional MCP gateway extras (run inside the activated .venv).",
       "commands": [
-        "python -m pip install \"brapai[mcp]\"",
-        "brapai check",
-        "brapai check --redact-paths",
-        "brapai check --report diagnostics.json",
+        "python -m pip install \"brapai[mcp]==0.2.2\"",
+        "brapai check --mcp",
+        "brapai check --mcp --redact-paths",
+        "brapai check --mcp --report diagnostics.json",
         "brapai setup --host codex --project ."
       ]
     },
     "pypi_core": {
       "description": "Install the core Python runtime from PyPI (run inside the activated .venv).",
       "commands": [
-        "python -m pip install brapai",
-        "brapai demo --no-color"
+        "pip install brapai==0.2.2",
+        "brapai demo --no-color",
+        "brapai --db agent.db recovery --json"
       ]
     },
     "apply_host_setup": {

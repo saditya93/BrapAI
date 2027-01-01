@@ -23,7 +23,7 @@ export function Footer() {
               <span className="font-brand text-[15px] tracking-[0.04em]">BrapAI</span>
             </Link>
             <p className="text-xs text-[var(--text-secondary)]">
-              Open-source Python runtime and local MCP gateway · v0.2.1
+              Open-source Python runtime and local MCP gateway · v0.2.2 · Developer preview
             </p>
           </div>
 
@@ -57,6 +57,14 @@ export function Footer() {
               >
                 GitHub
               </a>
+              <a
+                href="https://pypi.org/project/brapai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                PyPI
+              </a>
               <Link to="/changelog" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 Changelog
               </Link>
@@ -66,7 +74,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
-                MCP Registry
+                MCP Registry (v0.2.1)
               </a>
               <a
                 href="https://marketplace.visualstudio.com/items?itemName=BrapAI.brapai&ssr=false#overview"

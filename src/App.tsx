@@ -41,6 +41,9 @@ const ContactPage = lazy(() =>
 const SupportPage = lazy(() =>
   import('./pages/SupportPage').then((mod) => ({ default: mod.SupportPage }))
 );
+const InvestorsPage = lazy(() =>
+  import('./pages/InvestorsPage').then((mod) => ({ default: mod.InvestorsPage }))
+);
 const BlogPage = lazy(() =>
   import('./pages/BlogPage').then((mod) => ({ default: mod.BlogPage }))
 );
@@ -52,19 +55,19 @@ const BlogPostMissingReceiptPage = lazy(() =>
 
 const ROUTE_META: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'BrapAI — AI Agent Crash Recovery & MCP Gateway',
+    title: 'BrapAI — Open-source Python runtime and local MCP gateway',
     description:
-      'An open-source Python runtime and local MCP gateway. Inspect uncertain tool calls after a timeout, avoid unsafe retries, and try BrapAI v0.2.2.',
+      'Give your AI tools a safer way to act. Check tool calls, inspect recovery state, review execution history, and recover interrupted workflows locally with BrapAI v0.2.2.',
   },
   '/docs': {
-    title: 'Documentation — BrapAI v0.2.1',
+    title: 'Documentation — BrapAI v0.2.2',
     description:
-      'Install BrapAI from PyPI, wrap Python functions, preview MCP client setup, and inspect local execution history.',
+      'Install BrapAI v0.2.2 from PyPI, inspect interrupted runs with Recovery Inspector, verify MCP setup with brapai check --mcp, and review local history.',
   },
   '/integrations': {
-    title: 'Integrations — BrapAI v0.2.1',
+    title: 'Integrations — BrapAI v0.2.2',
     description:
-      'Supported AI coding tools and Python agent frameworks with clear verification tiers.',
+      'Supported AI coding tools, source-hosted Claude Code and Cursor examples, and Python agent frameworks with clear verification tiers.',
   },
   '/pricing': {
     title: 'Pricing — BrapAI Open Source & Early Access',
@@ -78,7 +81,7 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   },
   '/changelog': {
     title: 'Changelog — BrapAI Release History',
-    description: 'Public release notes for BrapAI v0.2.1, v0.2.0, and v0.1.1.',
+    description: 'Public release notes for BrapAI v0.2.2, v0.2.1, v0.2.0, and v0.1.1.',
   },
   '/security': {
     title: 'Security — BrapAI Permissions, Privacy & Limitations',
@@ -105,9 +108,14 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
       'Reach BrapAI via email, Support, GitHub Issues, or the early access waitlist.',
   },
   '/support': {
-    title: 'Support — BrapAI v0.2.1',
+    title: 'Support — BrapAI v0.2.2',
     description:
-      'Get help with BrapAI v0.2.1 installation, local MCP setup, safe diagnostics, and privacy requests.',
+      'Get help with BrapAI v0.2.2 installation, brapai check --mcp diagnostics, Recovery Inspector, and privacy requests.',
+  },
+  '/investors': {
+    title: 'Investor Brief — BrapAI',
+    description:
+      'Private pre-seed investor brief for BrapAI — an open-source Python execution and recovery layer.',
   },
   '/blog': {
     title: 'The Agent Files — BrapAI Blog',
@@ -160,8 +168,17 @@ function ScrollAndMetaManager() {
       );
     }
 
-    const robots = document.querySelector('meta[name="robots"]');
-    if (robots) robots.setAttribute('content', 'index, follow');
+    let robots = document.querySelector('meta[name="robots"]');
+    if (pathname === '/investors') {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex, nofollow');
+    } else if (robots) {
+      robots.setAttribute('content', 'index, follow');
+    }
   }, [pathname, hash]);
 
   return null;
@@ -202,6 +219,7 @@ export default function App() {
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/support" element={<SupportPage />} />
+                  <Route path="/investors" element={<InvestorsPage />} />
                   <Route path="/blog" element={<BlogPage />} />
                   <Route
                     path="/blog/the-missing-receipt"

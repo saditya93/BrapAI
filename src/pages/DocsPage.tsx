@@ -173,7 +173,7 @@ export function DocsPage() {
         {/* Main Article Content */}
         <article className={`lg:col-span-9 ${isWideDoc ? 'max-w-none' : 'lg:max-w-[740px]'}`}>
           <div className="text-xs text-[var(--text-secondary)]">
-            {activeDoc.section} · v0.2.1
+            {activeDoc.section} · v0.2.2 · Developer preview
           </div>
           <h1 className="mt-2 text-[clamp(1.9rem,3.6vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
             {activeDoc.title}
@@ -279,6 +279,49 @@ export function DocsPage() {
                 />
               </div>
             )
+          )}
+
+          {activeDoc.id === 'recovery' && (
+            <section className="mt-10 border-t border-[var(--border-hairline)] pt-8">
+              <h2 className="text-lg font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                Synthetic receiver-evidence examples
+              </h2>
+              <p className="mt-2 max-w-[64ch] text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+                External writes can succeed even when a receipt is lost. BrapAI v0.2.2 includes
+                synthetic crash-boundary examples covering three common readback cases:
+              </p>
+              <div className="mt-5 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)]">
+                {[
+                  {
+                    caseName: 'Paginated readback',
+                    detail:
+                      'A committed effect may sit past page 1 of a receiver listing. Checking only the first page can falsely look absent and trigger a duplicate retry.',
+                  },
+                  {
+                    caseName: 'Incomplete readback',
+                    detail:
+                      'Partial or timed-out status responses cannot prove an external write failed. Keep the step uncertain until readback completes.',
+                  },
+                  {
+                    caseName: 'Conflicting readback',
+                    detail:
+                      'Eventual consistency or mismatched records across replicas require human review rather than automatic resolution.',
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.caseName}
+                    className="grid grid-cols-1 gap-1.5 px-5 py-4 text-[13.5px] sm:grid-cols-12 sm:gap-6"
+                  >
+                    <span className="font-medium text-[var(--text-primary)] sm:col-span-4">
+                      {row.caseName}
+                    </span>
+                    <span className="leading-[1.6] text-[var(--text-secondary)] sm:col-span-8">
+                      {row.detail}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
 
           {activeDoc.callouts && (

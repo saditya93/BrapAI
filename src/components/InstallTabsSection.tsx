@@ -19,7 +19,8 @@ export function InstallTabsSection() {
               A few commands to get started.
             </h2>
             <p className="mt-3 text-[15px] leading-[1.6] text-[var(--text-secondary)]">
-              Install from PyPI for Python &gt;=3.10. No automatic host edits.
+              Install v0.2.2 (developer preview) from PyPI for Python &gt;=3.10. No automatic host
+              edits.
             </p>
           </div>
 
