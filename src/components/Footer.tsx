@@ -130,7 +130,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
-          <span>Apache 2.0 License</span>
+          <span>© {new Date().getFullYear()} BrapAI · Apache 2.0 License</span>
           <span>Local simulation in browser · Never accesses user files</span>
         </div>
       </div>
