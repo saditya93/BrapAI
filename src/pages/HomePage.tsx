@@ -19,6 +19,8 @@ import { ValidationSection } from '../components/ValidationSection';
 import { WaitlistSection } from '../components/WaitlistSection';
 import { ShowcaseDemoSection } from '../components/ShowcaseDemoSection';
 import { WorkflowShowcaseSection } from '../components/WorkflowShowcaseSection';
+import { CodeBlock } from '../components/CodeBlock';
+import timeoutRetryExample from '../examples/timeout_retry.py?raw';
 import spaceBackdropImg from '../assets/images/brapai_space_backdrop_1798088366691.jpg';
 
 const LOGO_SRC = '/assets/aistudio/brapai-logo-v2-hd.png';
@@ -262,9 +264,13 @@ export function HomePage() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="text-[clamp(2.6rem,6.2vw,4.75rem)] leading-[1.04] font-medium tracking-[-0.04em] text-[var(--text-primary)]"
           >
-            Give your AI tools
-            <br />a safer way to act.
+            Your agent timed out.
+            <br />Did the write happen?
           </motion.h1>
+          <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+            Check before you retry. BrapAI records routed tool calls in a local SQLite ledger,
+            holds uncertain outcomes for review, and lets you inspect what happened.
+          </p>
 
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.985 }}
@@ -284,10 +290,10 @@ export function HomePage() {
             className="mt-14 flex flex-wrap items-center justify-center gap-8 text-sm"
           >
             <a
-              href="#get-started"
+              href="#check-before-retry"
               className="group inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] transition-opacity hover:opacity-75"
             >
-              <span>Get started</span>
+              <span>See the timeout demo</span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
                 strokeWidth={1.5}
@@ -320,7 +326,7 @@ export function HomePage() {
             transition={{ duration: 0.45, delay: 0.26 }}
             className="mt-16 text-xs text-[var(--text-secondary)]"
           >
-            Open source · Apache 2.0
+            v0.2.2 · Open source · Apache 2.0
           </motion.div>
 
           <motion.div
@@ -332,6 +338,68 @@ export function HomePage() {
           >
             <SupportedLogoMarquee />
           </motion.div>
+        </div>
+      </section>
+
+      <section id="check-before-retry" aria-labelledby="timeout-demo-title" className="scroll-mt-24 border-t border-[var(--border-hairline)]">
+        <div className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 sm:py-28">
+          <div className="mx-auto max-w-[800px]">
+            <p className="text-xs font-mono text-[var(--text-secondary)]">LOCAL SYNTHETIC DEMO · v0.2.2</p>
+            <h2 id="timeout-demo-title" className="mt-3 text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-tight tracking-tight">
+              Check before you retry.
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+              The receiver writes a fictional ticket, but the reply is lost. With a blind retry,
+              it writes twice. With the same configured operation key routed through BrapAI,
+              the uncertain action remains held for review. We tested both paths with the released package.
+            </p>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-5">
+                <p className="text-xs font-mono text-[var(--text-secondary)]">BLIND RETRY</p>
+                <p className="mt-2 text-3xl font-medium">2 writes</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Receipt lost; the next attempt writes again.</p>
+              </div>
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-5">
+                <p className="text-xs font-mono text-[var(--text-secondary)]">SAME KEY · REVIEW REQUIRED</p>
+                <p className="mt-2 text-3xl font-medium">1 write</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">The repeat is refused as UNCERTAIN; no second dispatch in the fixture.</p>
+              </div>
+            </div>
+
+            <h3 className="mt-10 text-lg font-medium">Run it locally (Python 3.10+)</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              In an activated virtual environment, install BrapAI v0.2.2. Copy the script as
+              <code className="ml-1 font-mono">timeout_retry.py</code>, then run it. No account, network service, or real ticket.
+            </p>
+            <div className="mt-4 space-y-4 min-w-0">
+              <CodeBlock language="bash" filename="Terminal" code={'python -m pip install "brapai==0.2.2"\npython timeout_retry.py'} />
+              <CodeBlock language="python" filename="timeout_retry.py" code={timeoutRetryExample} />
+              <CodeBlock language="text" filename="Observed output" code={'UNCERTAIN UNCERTAIN receiver writes: 1\nInspect: brapai --db "<temporary path>/agent.sqlite" recovery --json'} />
+            </div>
+            <p className="mt-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Run the printed inspection command to see the recorded uncertain step without replaying it.
+              The example creates disposable local databases and prints their location.
+              Its explicit approval is for the fictional ticket fixture, not an automatic production approval.
+            </p>
+            <div className="mt-8 rounded-xl border border-[var(--border-hairline)] p-5">
+              <h3 className="text-base font-medium">When an operation key cannot help</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                Keep the same operation identity, scope, ledger, tool and arguments when checking a repeat.
+                A different key, a separate ledger, or a call that bypasses the runtime is outside this
+                duplicate-detection boundary. An uncertain result still needs authoritative receiver evidence
+                before retrying or recording completion. BrapAI is not an exactly-once guarantee or a sandbox.
+                v0.2.2 is a developer preview (alpha).
+              </p>
+              <a href="https://github.com/BrapAi/brapai/blob/v0.2.2/docs/RELIABILITY.md#receiver-evidence-coverage-lab"
+                 target="_blank" rel="noopener noreferrer"
+                 className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--text-primary)]">
+                Read the reproducible receiver-evidence lab <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+            <a href="#get-started" className="mt-7 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+              Explore installation options <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </section>
 
