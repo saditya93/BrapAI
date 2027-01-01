@@ -109,14 +109,6 @@ const SPA_ROUTES: Array<{
     description:
       "What happens when an AI agent loses the response to its last action? Explore uncertain writes, crash recovery and BrapAI's reproducible Python demo.",
   },
-  {
-    route: '/investors',
-    priority: '0.0',
-    title: 'Investor Brief — BrapAI',
-    description:
-      'Private pre-seed investor brief for BrapAI — an open-source Python execution and recovery layer.',
-    noindex: true,
-  },
 ];
 
 function injectRouteMeta(

@@ -41,9 +41,6 @@ const ContactPage = lazy(() =>
 const SupportPage = lazy(() =>
   import('./pages/SupportPage').then((mod) => ({ default: mod.SupportPage }))
 );
-const InvestorsPage = lazy(() =>
-  import('./pages/InvestorsPage').then((mod) => ({ default: mod.InvestorsPage }))
-);
 const BlogPage = lazy(() =>
   import('./pages/BlogPage').then((mod) => ({ default: mod.BlogPage }))
 );
@@ -112,11 +109,6 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     description:
       'Get help with BrapAI v0.2.1 installation, local MCP setup, safe diagnostics, and privacy requests.',
   },
-  '/investors': {
-    title: 'Investor Brief — BrapAI',
-    description:
-      'Private pre-seed investor brief for BrapAI — an open-source Python execution and recovery layer.',
-  },
   '/blog': {
     title: 'The Agent Files — BrapAI Blog',
     description:
@@ -168,17 +160,8 @@ function ScrollAndMetaManager() {
       );
     }
 
-    let robots = document.querySelector('meta[name="robots"]');
-    if (pathname === '/investors') {
-      if (!robots) {
-        robots = document.createElement('meta');
-        robots.setAttribute('name', 'robots');
-        document.head.appendChild(robots);
-      }
-      robots.setAttribute('content', 'noindex, nofollow');
-    } else if (robots) {
-      robots.setAttribute('content', 'index, follow');
-    }
+    const robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.setAttribute('content', 'index, follow');
   }, [pathname, hash]);
 
   return null;
@@ -219,7 +202,6 @@ export default function App() {
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/support" element={<SupportPage />} />
-                  <Route path="/investors" element={<InvestorsPage />} />
                   <Route path="/blog" element={<BlogPage />} />
                   <Route
                     path="/blog/the-missing-receipt"
